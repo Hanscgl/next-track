@@ -2,17 +2,19 @@ const savePlaylistBtn = document.getElementById("save-button")
 savePlaylistBtn.addEventListener('click', savePlaylist)
 
 async function savePlaylist() {
-    if (!activeUser) {          // TJEKKER OM DER ER VALGT EN BRUGER FØR DER FORSØGES, AT GEMME PLAYLISTEN
+
+    // TJEKKER OM DER ER VALGT EN BRUGER FØR DER FORSØGES, AT GEMME PLAYLISTEN
+    if (!activeUser) {
         alert("Vælg først en bruger.");
         return;
     }
 
     const trackIds = [];
-    for (const track of currentTracks) {
+    for (const track of currentTracks) { // currentTracks i newPlaylist.js linje 159
         trackIds.push(track.track_id);
     }
 
-    const playlistName = genreName + " fra " + minV + " til " + maxV;
+    const playlistName = genreName + " fra " + minV + " til " + maxV; // Navnet på playlisten som oprettes
 
     const response = await fetch('/api/playlists', {
         method: 'POST',
@@ -23,6 +25,8 @@ async function savePlaylist() {
             trackIds: trackIds
         })
     });
+
+    // Feedback på, at playlisten er blevet gemt
     const result = await response.json();
     console.log("Ny playliste gemt med ID: ", result.playlistId)
     alert("Playlisten " + playlistName + " er blevet gemt.")
