@@ -154,16 +154,15 @@ async function visNyPlaylisteMenu() {
         
             const response = await fetch(`/api/newPlaylist/${tabelP["genre"]}/${tabelP["minAarstal"]}/${tabelP["maxAarstal"]}`)
             // Den nye playliste 
-            const playlistSvar = await response.json();
-            currentTracks = playlistSvar
-            console.log(playlistSvar)
+            currentTracks = await response.json(); //Koblet til savePlaylist.js for at fortælle hvilke sange, som skal gemmes i den nye playliste
+            console.log(currentTracks)
         
             const newPlaylist = document.getElementById("playlist-view");
             const newPlaylistDiv = document.createElement("div");
             newPlaylist.innerHTML = "";
             newPlaylist.appendChild(newPlaylistDiv);
             
-            for (const newP of playlistSvar){
+            for (const newP of currentTracks){
                 const p = document.createElement("p");
                 p.textContent = newP.title + " ---- Artist: " + newP.stage_name;
                 newPlaylistDiv.appendChild(p);
