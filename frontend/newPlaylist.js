@@ -4,6 +4,7 @@ newButton.addEventListener('click', visNyPlaylisteMenu);
 let genreId;
 let minV;
 let maxV;
+let currentTracks = []; //Koblet til savePlaylist.js for at fortælle hvilke sange, som skal gemmes i den nye playliste
 
 async function visNyPlaylisteMenu() {
     const response = await fetch('/api/genres/');
@@ -154,6 +155,7 @@ async function visNyPlaylisteMenu() {
             const response = await fetch(`/api/newPlaylist/${tabelP["genre"]}/${tabelP["minAarstal"]}/${tabelP["maxAarstal"]}`)
             // Den nye playliste 
             const playlistSvar = await response.json();
+            currentTracks = playlistSvar
             console.log(playlistSvar)
         
             const newPlaylist = document.getElementById("playlist-view");
