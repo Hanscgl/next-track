@@ -6,8 +6,13 @@ async function savePlaylist() {
         alert("Vælg først en bruger.");
         return;
     }
-    const playlistName = "Test playlist"    // KUN TIL TEST (SKAL ÆNDRES)
-    const trackIds = [1, 746, 21, 78, 91]   // KUN TIL TEST (SKAL ÆNDRES)
+
+    const trackIds = [];
+    for (const track of trackIds) {
+        trackIds.push(track.track_id);
+    }
+
+    const playlistName = genreId.name + " fra år " + minV + " til " + maxV;
 
     const response = await fetch('/api/playlists', {
         method: 'POST',
@@ -20,5 +25,6 @@ async function savePlaylist() {
     });
     const result = await response.json();
     console.log("Ny playliste gemt med ID: ", result.playlistId)
+    alert("Playlisten " + playlistName + " er blevet gemt.")
 }
 
