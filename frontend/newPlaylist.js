@@ -2,6 +2,7 @@ const newButton = document.getElementById("new-button");
 newButton.addEventListener('click', visNyPlaylisteMenu);
 
 let genreId;
+let genreName;
 let minV;
 let maxV;
 let currentTracks = []; //Koblet til savePlaylist.js for at fortælle hvilke sange, som skal gemmes i den nye playliste
@@ -46,6 +47,7 @@ async function visNyPlaylisteMenu() {
                     }
 
 /* 2. */            genreId = genre.genre_id;
+                    genreName = genre.name;
 /* 3. */            console.log('Valgte genre:', genreId);
 
 /* 4. */            genreButton.classList.add("valgtGenre");
