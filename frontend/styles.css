@@ -51,7 +51,7 @@ body {
 .playlist-options {
   border: 1px solid black;
 }
-.now-playing-header .shared-queue-header {
+.now-playing-header, .shared-queue-header {
   background-color: #919191;
 }
 
@@ -66,3 +66,20 @@ body {
   background-color: #007bff;
   color: white;
 }
+
+ /*
+ Det er vigtigt med rækkefølgen! da den sidste vægter højst. 
+ Derfor skal valgtGenre være sidst i rækkefølgen, ellers vil den ikke virke.
+ */
+.standardKnap {
+  padding: 4px 8px;
+  background-color: darkred;
+  color: white;
+}
+.valgtGenre {
+  padding: 4px 8px;
+  background-color: black;
+  color: white;
+}
+
+

@@ -11,18 +11,19 @@ server.use(express.static('frontend'));
 // Hvad gør nedenstående linje? LÆS https://www.geeksforgeeks.org/web-tech/express-js-express-json-function/
 server.use(express.json())
 server.use(onEachRequest);
+
 server.get('/api/genres/', onGetGenres);
 server.get('/api/savedPlaylist/', onGetPlaylists)
-
+server.get('/api/users/', onGetUsers);
+server.get('/api/users/:userId/playlists/', onGetUserPlaylists);
+server.get('/api/playlist/:id/tracks/', onGetPlaylistTracks);
 server.get('/api/users/', onGetUsers)
-server.get('/api/users/:userId/playlists/', onGetUserPlaylists)
+
 
 server.post('/api/playlists', onPostPlaylist)
 
-
-
-// !!! den her fejler - skal undersøges nærmere !!!
-// server.get('/api/newPlaylist/?genre=id/&min=minValue/&max=maxValue', onGetNewPlaylist)
+// Virker nu !!! Ny playliste: 15 tilfældige sange ud fra genre og årti
+server.get('/api/newPlaylist/:genreId/:minValue/:maxValue', onGetNewPlaylist)
 
 server.listen(port, onServerReady);
 
@@ -36,7 +37,19 @@ async function onGetGenres(request, response) {
         `);
     response.json(dbResult.rows);
 }
+async function onGetPlaylistTracks(request, response) {
+    const playlistId = request.params.id;
 
+    const dbResult = await db.query(`
+        select track_id, title
+        from playlist_track
+        join tracks using (track_id)
+        where playlist_id = $1
+        order by position asc
+    `, [playlistId]);
+
+    response.json(dbResult.rows);
+}
 // HENTER GEMTE PLAYLISTER FRA PLAYLISTS.CSV OG OPSTILLER DEM I RÆKKEFØLGE EFTER ID(fra laveste til højeste)
 async function onGetPlaylists(request, response){
     const dbResult = await db.query(`
@@ -75,12 +88,35 @@ async function onGetUserPlaylists(request, response){
 //lav en ny liste, som er en playliste lavet ud fra vores parametre
 async function onGetNewPlaylist(request, response){
     
-    const genreNavn = request.params.genre ;
+    const genreNavn = request.params.genreId ;
     const minYear = parseInt(request.params.minValue) ;
     const maxYear = parseInt(request.params.maxValue) ;
     
+    /*                  --- SQL for filtreringen af sange ---
+    
+     IDEEN: At der skal udvælges 15 sange ud fra parametrene (genre, start-årstal & slut-årstal)
+            Ud fra ER-modellen kan vi se, hvilke tabeller vi skal have fat i, og hvordan de hænger sammen.
+            Vi skal bruge tabellerne: tracks, albums, artists og genres
+
+            HUSK hvilken rækkefølge vores SQL maskine læser denne query !
+                Trin 1-6 herunder følger IKKE maskinens rækkefølge !
+                -> "Maskinen læser: from/join → where → select → order by → limit"
+
+        1. vi opstiller hvilke kolonner vi vil have vist, hvori year-kolonnen er kun årstallet, hvilket
+            bliver hivet ud af release_date, da udgivelsesdatoen er yyyy-mm-dd
+        2. vi starter ud fra tabellen tracks, som får et alias 't'
+        3. vi sammenkæder de andre tabeller og giver dem hver et alias
+        4. Der søges ud fra genre OG årstal... 
+            Den givne genre placeres ved '$1'.
+            Det givne start-år placeres ved '$2'
+            Det givne slut-år placeres ved '$3'
+               ! 'between' tager begge ender !
+        5. sorteres random ()
+        6. limit er på 15 rækker
+    */
+
     const dbResult = await db.query(`
-        select t.track_id, t.title, al.album_id, ar.stage_name, g.name,
+        select t.track_id, t.title, al.album_id, ar.stage_name, ar.artist_id, g.name,
         extract(year from al.release_date) as year
 
         from tracks t
@@ -89,13 +125,13 @@ async function onGetNewPlaylist(request, response){
         join artists ar using (artist_id)
         join genres g using (genre_id)
 
-        where g.name = $1
+        where g.genre_id = $1
         and extract(year from al.release_date) between $2 and $3
         order by random()
         limit 15;
-        `, [genreNavn],[minYear],[maxYear]); // !!! $'erne fejler muligvis !!!
+        `, [genreNavn, minYear, maxYear]);
 
-        response.json(dbResult);
+        response.json(dbResult.rows);
 
 };
 
@@ -109,13 +145,13 @@ async function onPostPlaylist(request, response) {
 
     // FINDER DET HØJESTE ID PÅ PLAYLISTERNE I playlists
     const lastPlaylistId = await db.query(`
-        select max(playlist_id) as latestPlaylistId
+        select max(playlist_id) as latest_playlist_id
         from playlists
     `);
     
-    // GÅR IND I lastPlaylistId, KIGGER PÅ DEN FØRSTE RÆKKE [0], TAGER latestPlaylistId, LAVER DET OM TIL ET NUMBER OG TILFØJER 1 TIL DET
-    const currentId = lastPlaylistId.rows[0].latestPlaylistId;
-    const nextPlaylistId = Number(currentId) + 1; // "Number" fordi at latestPlaylistId ligger som en string i lastPlaylistId
+    // GÅR IND I lastPlaylistId, KIGGER PÅ DEN FØRSTE RÆKKE [0], TAGER latest_playlist_id, LAVER DET OM TIL ET NUMBER OG TILFØJER 1 TIL DET
+    const currentId = lastPlaylistId.rows[0].latest_playlist_id;
+    const nextPlaylistId = Number(currentId) + 1; // "Number" fordi at latest_playlist_id ligger som en "string" i lastPlaylistId
 
     // NY RÆKKE I PLAYLISTS MED VÆRDIERNE:
     // $1 = den nye playlistes ID
@@ -128,16 +164,18 @@ async function onPostPlaylist(request, response) {
     `,      [nextPlaylistId, userId, name]);
 
     // FOR HVERT TRACK TILDELES playlist_id, track_id, position OG SÆTTES IND I TABELLEN playlist_track
-    for (let i = 0; i < trackIds.length; i++); {
+    for (let i = 0; i < trackIds.length; i++) {
         await db.query(`
             insert into playlist_track (playlist_id, track_id, position)
-            values $1, $2, $3
+            values ($1, $2, $3)
         `,  [nextPlaylistId, trackIds[i], i + 1]);
     }
+    // Sender det nye playlistId tilbage til klienten som JSON, så frontenden ved at playlisten er oprettet
+    // uden {} sendes kun id'et, fx. "12" og ikke en nøgle som fx. "playlistId": 12"
+    response.json({playlistId: nextPlaylistId}) 
+    console.log(response.json)
 }
 // SLUT: AT GEMME EN PLAYLISTE
-
-
 
 // UDSKRIVER I KONSOLLEN, AT SERVEREN ER OPPE AT KØRE PÅ (PORT)
 function onServerReady(){
