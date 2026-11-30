@@ -16,7 +16,7 @@ await db.query('drop table if exists tracks');
 await db.query('drop table if exists albums');
 await db.query('drop table if exists genres');
 await db.query('drop table if exists artists');
-//await db.query('drop table if exists category');
+//await db.query('drop table if exists category');  PROJEKTS-SCOPE: PIVOTING(ændring af ide)
 
 
 

@@ -1,31 +1,30 @@
-import express from 'express';
-import { pool } from '../db/connect.js';
+import express from 'express';              // En pakke værktøjer, som vi importerer
+import { pool } from '../db/connect.js';    // pool opretholder forbindelde til databasen, sådan at der ikke skal oprettes en ny forbindelse for hver forspørgsel
 
-const db = pool();
+const db = pool(); // For nemmere at kunne referere til databasen
 
-const port = 3002;
-const server = express();
+const port = 3002;          // Porten til vores lokale webserver
+const server = express();   // Danner et server-objekt og refererer til det gennem variablen server
 
-server.use(express.static('frontend'));
-
-// Hvad gør nedenstående linje? LÆS https://www.geeksforgeeks.org/web-tech/express-js-express-json-function/
-server.use(express.json())
-server.use(onEachRequest);
-
-server.get('/api/genres/', onGetGenres);
-server.get('/api/savedPlaylist/', onGetPlaylists)
-server.get('/api/users/', onGetUsers);
-server.get('/api/users/:userId/playlists/', onGetUserPlaylists);
-server.get('/api/playlist/:id/tracks/', onGetPlaylistTracks);
-server.get('/api/users/', onGetUsers)
+server.use(express.static('frontend')); // Gør hele frontend mappen tilgængelig for, at hente HTML, CSS, billeder og JavaScript
 
 
-server.post('/api/playlists', onPostPlaylist)
+server.use(express.json());     // Alt indkommende data bliver automatisk oversat til JSON, ellers kan serveren ikke læse dette.
+server.use(onEachRequest);      // Laver en console.log for hver handling
 
-// Virker nu !!! Ny playliste: 15 tilfældige sange ud fra genre og årti
-server.get('/api/newPlaylist/:genreId/:minValue/:maxValue', onGetNewPlaylist)
+server.get('/api/genres/', onGetGenres);    // Linje 31
+server.get('/api/savedPlaylist/', onGetPlaylists)   // Linje 54
+server.get('/api/users/', onGetUsers);  // Linje 65
+server.get('/api/users/:userId/playlists/', onGetUserPlaylists);    // Linje 74
+server.get('/api/playlist/:id/tracks/', onGetPlaylistTracks);   // Linje 39
 
-server.listen(port, onServerReady);
+
+server.post('/api/playlists', onPostPlaylist) // Linje 142
+
+// Laver ny playliste: 15 tilfældige sange ud fra genre og årti
+server.get('/api/newPlaylist/:genreId/:minValue/:maxValue', onGetNewPlaylist) // Linje 90
+
+server.listen(port, onServerReady); // Lytter på porten og laver en console.log, som fortæller at serveren er oppe 
 
 // HENTER GENRE FRA GENRES.CSV OG OPSTILLER DEM I ALFABETISK RÆKKEFØLGE
 async function onGetGenres(request, response) {
@@ -37,6 +36,8 @@ async function onGetGenres(request, response) {
         `);
     response.json(dbResult.rows);
 }
+
+// Henter tracks fra den valgte playliste og opstiller dem efter position i stigende rækkefølge
 async function onGetPlaylistTracks(request, response) {
     const playlistId = request.params.id;
 
@@ -61,7 +62,7 @@ async function onGetPlaylists(request, response){
     response.json(dbResult.rows);
 }
 
-
+// Henter brugerne
 async function onGetUsers(request, response) {
   const dbResult = await db.query(`
     select      user_id, screen_name
@@ -71,7 +72,7 @@ async function onGetUsers(request, response) {
   response.json(dbResult.rows);
 }
 
-// HENTER USER PLAYLISTS FRA ??
+// HENTER USER PLAYLISTS UD FRA userId
 async function onGetUserPlaylists(request, response){
     const userId = request.params.userId;
     
@@ -186,46 +187,3 @@ function onEachRequest(request, response, next){
     console.log(new Date(), request.method, request.url);
     next();
 }
-
-
-
-
-
-
-
-
-/*server.use(express.static('frontend'));
-server.use(onEachRequest);
-server.get('/api/artist/:id', onGetArtistById);
-server.get('/api/albumsByReleaseDate', onGetAlbumsByReleaseDate);
-server.get('/api/artist/:artist/albums', onGetAlbumsForArtist);
-server.get('/api/album/:album/tracks', onGetTracksForAlbum);
-server.get('/api/artist/:artist/tracks', onGetTracksForArtist);
-server.get('/api/artist/:artist/tracksWithGenre', onGetTracksWithGenreForArtist);
-server.get('/api/playlist/:playlist/nationality/:nationality/mediaTypes', onGetMediaTypesForPlaylistAndNationality);
-server.get('/api/user/:user/genre/:genre/nationalities', onGetNationalitiesForUserAndGenre);
-server.get('/api/albumCountByArtist', onGetAlbumCountByArtist);
-server.listen(port, onServerReady);
-
-
-async function onGetAlbumCountByArtist(request, response) {
-    const limit = request.query.limit;
-    const dbResult = await db.query(`
-        select   stage_name, count(*) as album_count
-        from     artists
-        join     albums using (artist_id)
-        group by stage_name
-        order by album_count desc
-        limit    $1`, [limit]);
-    response.json(dbResult.rows);
-}
-
-function onServerReady() {
-    console.log('Webserver running on port', port);
-}
-
-function onEachRequest(request, response, next) {
-    console.log(new Date(), request.method, request.url);
-    next();
-}
-    */
