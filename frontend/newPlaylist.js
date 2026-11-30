@@ -155,7 +155,7 @@ async function visNyPlaylisteMenu() {
             const response = await fetch(`/api/newPlaylist/${tabelP["genre"]}/${tabelP["minAarstal"]}/${tabelP["maxAarstal"]}`)
             // Den nye playliste 
             const playlistSvar = await response.json();
-            currentTracks = playlistSvar
+            currentTracks = playlistSvar //Koblet til savePlaylist.js for at fortælle hvilke sange, som skal gemmes i den nye playliste
             console.log(playlistSvar)
         
             const newPlaylist = document.getElementById("playlist-view");

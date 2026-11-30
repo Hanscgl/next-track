@@ -8,7 +8,7 @@ async function savePlaylist() {
     }
 
     const trackIds = [];
-    for (const track of trackIds) {
+    for (const track of currentTracks) {
         trackIds.push(track.track_id);
     }
 
