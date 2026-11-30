@@ -12,7 +12,7 @@ async function savePlaylist() {
         trackIds.push(track.track_id);
     }
 
-    const playlistName = genreId.name + " fra år " + minV + " til " + maxV;
+    const playlistName = genreName + " fra " + minV + " til " + maxV;
 
     const response = await fetch('/api/playlists', {
         method: 'POST',
