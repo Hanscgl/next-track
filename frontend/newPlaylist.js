@@ -38,16 +38,16 @@ async function visNyPlaylisteMenu() {
                 som vi har til at stå i toppen af dokumentet
             3. console.log den valgte genre
             4. giv den valgte genre den nye CSS Class 'valgtGenre' og ændre farven til sort fra blå
-        */ 
+        */
 
 /* 1.a */       genreButton.addEventListener('click',
-                function () {
+            function () {
 /* 1.b */           for (const knap of document.querySelectorAll(".standardKnap")) {
-                        knap.classList.remove("valgtGenre");
-                    }
+                    knap.classList.remove("valgtGenre");
+                }
 
 /* 2. */            genreId = genre.genre_id;
-                    genreName = genre.name;
+                genreName = genre.name;
 /* 3. */            console.log('Valgte genre:', genreId);
 
 /* 4. */            genreButton.classList.add("valgtGenre");
@@ -74,13 +74,13 @@ async function visNyPlaylisteMenu() {
 
     // Et datasæt / tabel over årtier og deres min og max værdier
     const timePeriod = [{ periode: "50's", min: 1950, max: 1959 },
-                        { periode: "60's", min: 1960, max: 1969 },
-                        { periode: "70's", min: 1970, max: 1979 },
-                        { periode: "80's", min: 1980, max: 1989 },
-                        { periode: "90's", min: 1990, max: 1999 },
-                        { periode: "00's", min: 2000, max: 2009 },
-                        { periode: "10's", min: 2010, max: 2014 }
-                        ];
+    { periode: "60's", min: 1960, max: 1969 },
+    { periode: "70's", min: 1970, max: 1979 },
+    { periode: "80's", min: 1980, max: 1989 },
+    { periode: "90's", min: 1990, max: 1999 },
+    { periode: "00's", min: 2000, max: 2009 },
+    { periode: "10's", min: 2010, max: 2014 }
+    ];
 
     // Vi gemmer en reference til select-menuen i en variabel gennem dens ID
     const yearSelect = document.getElementById("year-select");
@@ -133,6 +133,15 @@ async function visNyPlaylisteMenu() {
         TODO: De to ens løkker kan blive til en ...
     */
     async function hentAarti() {
+
+        const queueBtn = document.getElementById("queue-button");
+
+        // herunder beder vi om knapperne under den viste playliste om, at skifte mellem 'hidden' og 'ikke hidden' 
+        // - så brugeren kan gemme playlisten
+        const savePlaylistBtn = document.getElementById("save-button")
+        savePlaylistBtn.classList.remove("hidden");
+        queueBtn.classList.add("hidden");
+        
         const valgteAar = document.getElementById("year-select").value;
         console.log(valgteAar);
 
@@ -151,7 +160,7 @@ async function visNyPlaylisteMenu() {
         console.log('minimum værdi:', minV);
         console.log('maximum værdi:', maxV);
 
-        
+
         /* --- Filtrerings Magi i Databasen ---
         IDEEN: Vi skal kunne sende vores valgte værdier afsted til serveren, som spørger databasen og kører 
                 en filtrering ud fra de givne værdier. Hvorefter vi vil modtage en playliste 
@@ -179,23 +188,23 @@ async function visNyPlaylisteMenu() {
 
 
         */
-        
-            const response = await fetch(`/api/newPlaylist/${genreId}/${minV}/${maxV}`)
-            // Den nye playliste 
-            currentTracks = await response.json(); //Koblet til savePlaylist.js for at fortælle hvilke sange, som skal gemmes i den nye playliste
-            console.log(currentTracks)
-        
-            const newPlaylist = document.getElementById("playlist-view");
-            const newPlaylistDiv = document.createElement("div");
-            newPlaylist.innerHTML = "";
-            newPlaylist.appendChild(newPlaylistDiv);
-            
-            for (const newP of currentTracks){
-                const p = document.createElement("p");
-                p.textContent = newP.title + " ---- Artist: " + newP.stage_name;
-                newPlaylistDiv.appendChild(p);
-            }
-        
+
+        const response = await fetch(`/api/newPlaylist/${genreId}/${minV}/${maxV}`)
+        // Den nye playliste 
+        currentTracks = await response.json(); //Koblet til savePlaylist.js for at fortælle hvilke sange, som skal gemmes i den nye playliste
+        console.log(currentTracks)
+
+        const newPlaylist = document.getElementById("playlist-view");
+        const newPlaylistDiv = document.createElement("div");
+        newPlaylist.innerHTML = "";
+        newPlaylist.appendChild(newPlaylistDiv);
+
+        for (const newP of currentTracks) {
+            const p = document.createElement("p");
+            p.textContent = newP.title + " ---- Artist: " + newP.stage_name;
+            newPlaylistDiv.appendChild(p);
+        }
+
 
     };
 
