@@ -1,47 +1,47 @@
-const saveButton = document.getElementById("saved-button")
-saveButton.addEventListener("click", function () {
+const saveButton = document.getElementById("saved-button") // Finder knappen Saved Playlists i HTML
+saveButton.addEventListener("click", function () { // Kalder funktionen hentPlaylists ved klik
     console.log("Button clicked!");
     hentPlaylists();
 });
 //console.log("Sara test");
 async function hentPlaylists() {
     console.log("hello");
-    if (!activeUser) {
+    if (!activeUser) {  // Tjekker om en bruger er valgt
         alert("Vælg først en bruger");
         return;
     }
 
-    const response = await fetch(`/api/users/${activeUser.user_id}/playlists/`);
-    const savedPlaylists = await response.json() ;
+    const response = await fetch(`/api/users/${activeUser.user_id}/playlists/`); // Henter den valgte brugers playlister
+    const savedPlaylists = await response.json() ; // Læser svaret fra serveren som JSON
     console.log(savedPlaylists);
 
-    const newPlaylist = document.getElementById("new-playlist");
-        newPlaylist.innerHTML = "";
-    for (const playlist of savedPlaylists) {
+    const newPlaylist = document.getElementById("new-playlist");  // Finder området til playlister
+        newPlaylist.innerHTML = "";  // Fjerner det gamle indhold
+    for (const playlist of savedPlaylists) {  // Gennemgår alle gemte playlister
         console.log(playlist.name);
         
-        const button = document.createElement("button");
-        button.textContent = playlist.name;
-        button.addEventListener("click", async function () {
+        const button = document.createElement("button");  // Opretter en knap for hver playliste
+        button.textContent = playlist.name;  // Viser playlistens navn på knappen
+        button.addEventListener("click", async function () {  // Lytter efter klik på en playliste
         
-            const response = await fetch(`/api/playlist/${playlist.playlist_id}/tracks/`);
-            const tracks = await response.json();
-            console.log(tracks);
-            const playlistView = document.getElementById("playlist-view");
-            playlistView.innerHTML = "";
+            const response = await fetch(`/api/playlist/${playlist.playlist_id}/tracks/`);  // Henter numrene fra den valgte playliste
+            const tracks = await response.json();  // Læser svaret som JSON
+            console.log(tracks);  // Viser numrene i konsollen
+            const playlistView = document.getElementById("playlist-view"); // Finder området til visning af numre
+            playlistView.innerHTML = ""; // Fjerner det gamle indhold
 
-            if (tracks.length === 0) {
-                playlistView.textContent = "Ingen numre i denne playliste.";
+            if (tracks.length === 0) {  // Tjekker om playlisten er tom
+                playlistView.textContent = "Ingen numre i denne playliste.";  // Viser en besked, hvis playlisten er tom
             }
 
-            for (const track of tracks) {
-                const p = document.createElement("p");
-                p.textContent = track.title;
-                playlistView.appendChild(p);
+            for (const track of tracks) { // Gennemgår alle numrene i playlisten
+                const p = document.createElement("p"); // Opretter et p-element for hvert nummer
+                p.textContent = track.title; // Sætter nummerets titel som tekst
+                playlistView.appendChild(p); // Tilføjer nummeret til midtersektionen
             }
         });
 
-        newPlaylist.appendChild(button);
+        newPlaylist.appendChild(button); // Tilføjer playlistens knap til venstre sektion
     }
 };
     
