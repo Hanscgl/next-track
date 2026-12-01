@@ -36,22 +36,28 @@
             </div>
             <div id="playlist-view">
                 <div class="playlist-songlist">
-            <p>Song 1</p>
-        </div>
-    </div>
+                    <p>Song 1</p>
+                </div>
+            </div>
     
-    <div class="save-queue-button">
-        <button id="save-button"> Save Playlist </button>
-        <button id="queue-button"> Add to Queue </button>
-    </div>
-    </div>   
+            <div class="save-queue-button">
+                <button id="save-button"> Save Playlist </button>
+                <button id="queue-button"> Add to Queue </button>
+            </div>
+        </div>   
         <div id="right-section"> 
             <div id="now-playing">
                 <div class="now-playing-header">
                     <h2>Now Playing</h2>
                 </div>
-            <p id="song-title"> song title</p>
-            <p id ="artist-name">artist name</p>
+                <div class="song-info">
+                    <p id="song-title"> song title</p>
+                    <p id ="artist-name">artist name</p>
+                </div>
+                <div class="now-playing-btns">
+                    <button id="pause-btn">*Pause symbol*</button>
+                    <button id="next-song-btn">Next Track</button>
+                </div>
             </div>
 
             <div id= "shared-queue">
@@ -66,6 +72,7 @@
     <script src="newPlaylist.js"></script>
     <script src="savedPlaylist.js"></script>
     <script src="savePlaylist.js"></script>
+    <script src="nowPlaying.js"></script>
 </body>
 </html>
 
