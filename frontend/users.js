@@ -2,9 +2,7 @@ let activeUser = null; // = null indtil en bruger er valgt
 
 const userButtonsBox = document.querySelector("#user-buttons"); // Finder elementet, hvor bruger-knapperne skal indsættes
 
-/*
-  Henter brugerne fra serveren og bygger knapperne
-*/
+//Henter brugerne fra serveren og bygger knapperne
 async function loadUsers() {
 
   // sender en forespørgsel på users og venter på svar
@@ -20,20 +18,26 @@ async function loadUsers() {
     btn.textContent = user.screen_name;
     btn.className = "user-btn";
 
+    //Lytter efter hvilken knap der trykkes på og kalder på selectUser
     btn.addEventListener("click", () => selectUser(user, btn));
+    //Indsætter knappen som et child element i containeren på siden
     userButtonsBox.appendChild(btn);
   }); 
   
 }
 
+//Funktion der markerer en bruger som aktiv og opdaterer den visuelle markering
 function selectUser(user, clickedBtn) {
   activeUser = user;
 
+  //Finder alle brugerknapper og fjerner "active" klassen
   document.querySelectorAll(".user-btn").forEach((btn) => {
     btn.classList.remove("active");
   });
+  //Tilføjer active til den knap der trykkes på
   clickedBtn.classList.add("active");
 
+  //Log af den aktive bruger og fejlfinding
   console.log("Aktiv bruger:", activeUser);
 }
 
