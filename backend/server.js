@@ -14,9 +14,9 @@ server.use(onEachRequest);      // Laver en console.log for hver handling
 
 server.get('/api/genres/', onGetGenres);    // Linje 31
 server.get('/api/savedPlaylist/', onGetPlaylists)   // Linje 54
-server.get('/api/users/', onGetUsers);  // Linje 65
-server.get('/api/users/:userId/playlists/', onGetUserPlaylists);    // Linje 74
-server.get('/api/playlist/:id/tracks/', onGetPlaylistTracks);   // Linje 39
+server.get('/api/users/', onGetUsers);  // Linje 65  // Henter alle brugere
+server.get('/api/users/:userId/playlists/', onGetUserPlaylists);    // Linje 74  // Henter den valgte brugers playlister
+server.get('/api/playlist/:id/tracks/', onGetPlaylistTracks);   // Linje 39  // Henter numrene fra den valgte playliste
 
 
 server.post('/api/playlists', onPostPlaylist) // Linje 142
@@ -39,8 +39,8 @@ async function onGetGenres(request, response) {
 
 // Henter tracks fra den valgte playliste og opstiller dem efter position i stigende rækkefølge
 async function onGetPlaylistTracks(request, response) {
-    const playlistId = request.params.id;
-
+    const playlistId = request.params.id;  // Henter playlistens ID
+    // Henter numrene fra databasen
     const dbResult = await db.query(`
         select track_id, title
         from playlist_track
@@ -49,7 +49,7 @@ async function onGetPlaylistTracks(request, response) {
         order by position asc
     `, [playlistId]);
 
-    response.json(dbResult.rows);
+    response.json(dbResult.rows); // Sender resultatet til frontend
 }
 // HENTER GEMTE PLAYLISTER FRA PLAYLISTS.CSV OG OPSTILLER DEM I RÆKKEFØLGE EFTER ID(fra laveste til højeste)
 async function onGetPlaylists(request, response){
