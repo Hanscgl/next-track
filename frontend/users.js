@@ -7,16 +7,17 @@ async function loadUsers() {
 
   // sender en forespørgsel på users og venter på svar
   const response = await fetch("/api/users/"); 
+  // Konverterer svaret fra JSON til et javascript array/objekt og venter på det
   const users = await response.json();
 
   userButtonsBox.innerHTML = ""; // Rydder indholdet før nyt bliver tilføjet
 
   // Kører hver bruger i listen igennem og opretter en ny knap for hver bruger
   users.forEach((user) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = user.screen_name;
-    btn.className = "user-btn";
+    const btn = document.createElement("button"); //Opretter nyt button-element
+    btn.type = "button"; //Bestemmer typen af knap
+    btn.textContent = user.screen_name; //Knapteksten bliver til brugerens skærmnavn
+    btn.className = "user-btn"; //CSS-klassen "user-btn" til knappen
 
     //Lytter efter hvilken knap der trykkes på og kalder på selectUser
     btn.addEventListener("click", () => selectUser(user, btn));
@@ -41,6 +42,7 @@ function selectUser(user, clickedBtn) {
   console.log("Aktiv bruger:", activeUser);
 }
 
+//Kalder funktionen, så brugerne indlæses når scriptet kører
 loadUsers();
 
 

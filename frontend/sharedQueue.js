@@ -9,12 +9,12 @@ async function addToQueue() {
         return;
     }*/
 
-    const response = await fetch ("(`/api/queue/playlists/${selectedPlaylistId}´", {
-        method: "POST",
+    const response = await fetch(`/api/queue/playlists/${selectedPlaylistId}`, {
+        method: "POST"
     });
 }
 
-const playlistId = request.params.playlistId;
+
 
 /*function addPlaylistToQueue(playlistId) {
 
@@ -26,5 +26,3 @@ FROM playlist_in_queue
 WHERE queue_id = 1
 ORDER BY playlist_position;    
     */
-
-
