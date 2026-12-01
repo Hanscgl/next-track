@@ -152,9 +152,35 @@ async function visNyPlaylisteMenu() {
         console.log('maximum værdi:', maxV);
 
         
-        const tabelP = {genre : genreId, minAarstal : minV, maxAarstal : maxV};
+        /* --- Filtrerings Magi i Databasen ---
+        IDEEN: Vi skal kunne sende vores valgte værdier afsted til serveren, som spørger databasen og kører 
+                en filtrering ud fra de givne værdier. Hvorefter vi vil modtage en playliste 
+                med op til 15 tilfældige sange (random).
+                Dernæst skal playlisten vises for brugeren og derfor skal der køres et for .. of - loop
+                med noget HTML-Dom
+
+                1. Vi laver en fetch-kommando til serveren (vores API), og værdierne sendes med i URL'en.
+                    ${ } = template literal: indsætter værdien af variablerne (genreId, minV, maxV),
+                    som er gemt længere oppe i dokumentet. Serveren læser dem med request.params
+                
+                2. Vi får svar fra serveren i JSON-format. response.json() laver JSON-teksten om til
+                    et JavaScript-array med op til 15 sang-objekter, som gemmes i currentTracks
+
+                3. Henter placeringen for midter-kolonnen, og opretter en 'div' hvor playlisten skal vises
+
+                4. Tømmer midterkolonnen 
+
+                5. Smækker den nye 'div' ind som barnet af midter-kolonnen
+
+                6. FOR .. OF - loop:
+                    Vi gennemgår hver sang i arrayet currentTracks og opretter en HTML-paragraf
+                    Vi indsætter noget textContent i den nyoprettet paragraf
+                    paragraf = p placeres som barn ved den nye 'div' 
+
+
+        */
         
-            const response = await fetch(`/api/newPlaylist/${tabelP["genre"]}/${tabelP["minAarstal"]}/${tabelP["maxAarstal"]}`)
+            const response = await fetch(`/api/newPlaylist/${genreId}/${minV}/${maxV}`)
             // Den nye playliste 
             currentTracks = await response.json(); //Koblet til savePlaylist.js for at fortælle hvilke sange, som skal gemmes i den nye playliste
             console.log(currentTracks)
