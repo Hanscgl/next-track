@@ -42,11 +42,13 @@ async function onGetPlaylistTracks(request, response) {
     const playlistId = request.params.id;  // Henter playlistens ID
     // Henter numrene fra databasen
     const dbResult = await db.query(`
-        select track_id, title
-        from playlist_track
-        join tracks using (track_id)
-        where playlist_id = $1
-        order by position asc
+        select t.track_id, t.title, ar.stage_name
+        from playlist_track pt
+        join tracks t using (track_id)
+        join albums al using (album_id)
+        join artists ar using (artist_id)
+        where pt.playlist_id = $1
+        order by pt.position asc
     `, [playlistId]);
 
     response.json(dbResult.rows); // Sender resultatet til frontend

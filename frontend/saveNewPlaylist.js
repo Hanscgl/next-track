@@ -30,5 +30,16 @@ async function savePlaylist() {
     const result = await response.json();
     console.log("Ny playliste gemt med ID: ", result.playlistId)
     alert("Playlisten " + playlistName + " er blevet gemt.")
+    
+    /* Skift visning mellem knapperne, HVIS playlisten er gemt - FJERNES 
+        'hidden'-class fra queueBtn OG derefter tilføjes 'hidden'-class 
+        til savePlaylistBtn
+
+    */
+    const queueBtn = document.getElementById("queue-button");
+    queueBtn.classList.remove("hidden");
+    savePlaylistBtn.classList.add("hidden");
+    console.log("Queue-KNAP:", queueBtn.className, "Save-KNAP:", savePlaylistBtn.className)
+
 }
 

@@ -11,6 +11,17 @@ async function hentPlaylists() {
         return;
     }
 
+    /*
+    Herunder beder vi om knapperne under den viste playliste om, at skifte mellem 'hidden' og 'ikke hidden'
+    - så brugeren kan gemme playlisten 
+    */    
+
+    const queueBtn = document.getElementById("queue-button");
+    const savePlaylistBtn = document.getElementById("save-button")
+    savePlaylistBtn.classList.add("hidden");
+    queueBtn.classList.remove("hidden");
+
+
     const response = await fetch(`/api/users/${activeUser.user_id}/playlists/`); // Henter den valgte brugers playlister
     const savedPlaylists = await response.json() ; // Læser svaret fra serveren som JSON
     console.log(savedPlaylists);
@@ -36,7 +47,7 @@ async function hentPlaylists() {
 
             for (const track of tracks) { // Gennemgår alle numrene i playlisten
                 const p = document.createElement("p"); // Opretter et p-element for hvert nummer
-                p.textContent = track.title; // Sætter nummerets titel som tekst
+                p.textContent = track.title + "----Artist: " + track.stage_name; // Sætter nummerets titel som tekst
                 playlistView.appendChild(p); // Tilføjer nummeret til midtersektionen
             }
         });
