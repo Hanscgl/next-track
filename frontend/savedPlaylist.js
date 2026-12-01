@@ -36,7 +36,7 @@ async function hentPlaylists() {
 
             for (const track of tracks) { // Gennemgår alle numrene i playlisten
                 const p = document.createElement("p"); // Opretter et p-element for hvert nummer
-                p.textContent = track.title; // Sætter nummerets titel som tekst
+                p.textContent = track.title + "----Artist: " + track.stage_name; // Sætter nummerets titel som tekst
                 playlistView.appendChild(p); // Tilføjer nummeret til midtersektionen
             }
         });
