@@ -16,10 +16,10 @@ server.get('/api/genres/', onGetGenres);    // Linje 31
 server.get('/api/savedPlaylist/', onGetPlaylists)   // Linje 54
 server.get('/api/users/', onGetUsers);  // Linje 65  // Henter alle brugere
 server.get('/api/users/:userId/playlists/', onGetUserPlaylists);    // Linje 74  // Henter den valgte brugers playlister
-server.get('/api/playlist/:id/tracks/', onGetPlaylistTracks);   // Linje 39  // Henter numrene fra den valgte playliste
-
+server.get('/api/playlist/:id/tracks/', onGetPlaylistTracks);   // Linje 39  // Henter numrene fra den valgte playlist
 
 server.post('/api/playlists', onPostPlaylist) // Linje 142
+server.post("/api/queue/playlists/:playlistId", onPostQueuePlaylist);
 
 // Laver ny playliste: 15 tilfældige sange ud fra genre og årti
 server.get('/api/newPlaylist/:genreId/:minValue/:maxValue', onGetNewPlaylist) // Linje 90
@@ -177,6 +177,27 @@ async function onPostPlaylist(request, response) {
     console.log(response.json)
 }
 // SLUT: AT GEMME EN PLAYLISTE
+
+async function onPostQueuePlaylist(request, response) {
+    const playlistId = request.params.playlistId;
+
+    const result = await db.query(`
+        SELECT MAX(playlist_position) AS last_position
+        FROM playlist_in_queue
+        WHERE queue_id = 1
+    `);
+
+    const lastPosition = result.rows[0].last_position;
+    const nextPosition = Number(lastPosition) + 1;
+
+    await db.query(`
+        INSERT INTO playlist_in_queue (queue_id, playlist_id, playlist_position)
+        VALUES (1, $1, $2)
+    `, [playlistId, nextPosition]);
+
+    response.consoleLog("playlist added to queue")
+
+}
 
 // UDSKRIVER I KONSOLLEN, AT SERVEREN ER OPPE AT KØRE PÅ (PORT)
 function onServerReady(){
