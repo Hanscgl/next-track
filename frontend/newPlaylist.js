@@ -74,13 +74,13 @@ async function visNyPlaylisteMenu() {
 
     // Et datasæt / tabel over årtier og deres min og max værdier
     const timePeriod = [{ periode: "50's", min: 1950, max: 1959 },
-    { periode: "60's", min: 1960, max: 1969 },
-    { periode: "70's", min: 1970, max: 1979 },
-    { periode: "80's", min: 1980, max: 1989 },
-    { periode: "90's", min: 1990, max: 1999 },
-    { periode: "00's", min: 2000, max: 2009 },
-    { periode: "10's", min: 2010, max: 2014 }
-    ];
+                        { periode: "60's", min: 1960, max: 1969 },
+                        { periode: "70's", min: 1970, max: 1979 },
+                        { periode: "80's", min: 1980, max: 1989 },
+                        { periode: "90's", min: 1990, max: 1999 },
+                        { periode: "00's", min: 2000, max: 2009 },
+                        { periode: "10's", min: 2010, max: 2014 }
+                        ];
 
     // Vi gemmer en reference til select-menuen i en variabel gennem dens ID
     const yearSelect = document.getElementById("year-select");
