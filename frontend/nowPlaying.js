@@ -1,17 +1,24 @@
+// Opretter variabler for de relevante elementer - sang titel, artist og next song knappen.
 const songTitleElement = document.getElementById("song-title");
 const artistNameElement = document.getElementById("artist-name");
-const nextSongButton = document.getElementById("next-song-btn");
+const nextSongBtn = document.getElementById("next-song-btn");
+const pauseBtn = document.getElementById("pause-btn")
+const progressBar = document.getElementById("progress-bar");
 
+// Currently playing song bliver sat til 0
 let currentlyPlayingSong = 0;
-let ispaused = false;
 
 function NowPlaying(track) {
     songTitleElement.textContent = track.title;
     artistNameElement.textContent = track.stage_name;
+    
+    progressBar.value = 0; // Nulstiller progress baren når en ny sang bliver sat på.
+    progressBar.max = track.milliseconds / 1000; // laver sangens længe om til sekunder i stedet for millisekunder
+    
     console.log(track.title + " by " + track.stage_name);
 }
 
-nextSongButton.addEventListener('click', nextSong)
+nextSongBtn.addEventListener('click', nextSong)
 
 function nextSong() {
     if (currentTracks.length === 0) {
@@ -21,8 +28,37 @@ function nextSong() {
     NowPlaying(currentTracks[currentlyPlayingSong]);
     currentlyPlayingSong ++;
 
-    if (currentlyPlayingSong >= currentTracks.length) {
+    if (currentlyPlayingSong >= currentTracks.length) { 
         currentlyPlayingSong = 0;
     }
 }
 
+// ÆNDRER PAUSE/PLAY KNAPPENS UDSEENDE
+
+let isPaused = true;
+
+updateButtonIcon()
+
+pauseBtn.addEventListener("click", pauseAndPlay);
+
+function pauseAndPlay() {
+    isPaused = !isPaused
+    updateButtonIcon()
+    console.log(isPaused)
+}
+function updateButtonIcon() {
+    if (isPaused) {
+        pauseBtn.innerHTML = "<img src='play-circle.svg' alt='Play button'>"
+    }
+    else {
+        pauseBtn.innerHTML = "<img src='pause-circle.svg' alt='Pause button'>"
+    }
+}
+    
+// PROGRESS BAR
+
+setInterval(function () {
+    if (!isPaused && progressBar.value < progressBar.max) {
+        progressBar.value++;
+    }
+}, 1000);

@@ -8,7 +8,7 @@ newButton.addEventListener('click', visNyPlaylisteMenu);
     Løser en skjult fejl: ved at hente genren ud fra det svar vi får fra serveren, så
     er vi ikke afhængige af hvad der er valgt i browseren.
 */ 
-let currentTracks; // Koblet til saveNewPlaylist.js for at fortælle hvilke sange, som skal gemmes i den nye playliste
+let currentTracks = []; // Koblet til saveNewPlaylist.js for at fortælle hvilke sange, som skal gemmes i den nye playliste
 let valgteParametreForPlaylisten; // koblet til saveNewPlaylist.js - indhold kommer fra svaret fra serveren
 
 let genreId;
@@ -24,7 +24,7 @@ async function visNyPlaylisteMenu() {
     // Tømmer variablerne - så virker !genrId tjekket længere nede
     genreId = ""; 
     genreName = "";
-    currentTracks = "";
+    currentTracks = [];
 
     // Henter placering for venstre-kolonne og gemmer den i en variabel
     const venstreKolonne = document.getElementById("new-playlist");
@@ -250,8 +250,6 @@ async function visNyPlaylisteMenu() {
             p.textContent = newP.title + " ---- Artist: " + newP.stage_name;
             playlistViewDiv.appendChild(p);
         }
-
-
     };
 
 
