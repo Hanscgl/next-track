@@ -85,4 +85,7 @@ body {
   color: white;
 }
 
-
+#gem-playliste {
+  margin-left: 8px;
+  cursor: pointer;
+}

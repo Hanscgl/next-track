@@ -112,6 +112,8 @@ async function visNyPlaylisteMenu() {
     */
     const sendKnap = document.createElement("button");
     sendKnap.addEventListener('click', hentAarti);
+    sendKnap.textContent = "Gem Playliste"
+    sendKnap.id ="gem-playliste"
     nyDiv.appendChild(sendKnap);
 
 
