@@ -126,9 +126,12 @@ async function visNyPlaylisteMenu() {
 
     */
     const sendKnap = document.createElement("button");
+
         sendKnap.addEventListener('click', hentAarti);
         sendKnap.textContent = "Godkend valg";
+        sendKnap.id = "godkend-valg";
         selectDiv.appendChild(sendKnap);
+
 
 
     /*
