@@ -44,7 +44,7 @@ async function onGetPlaylistTracks(request, response) {
     const playlistId = request.params.id;  // Henter playlistens ID
     // Henter numrene fra databasen
     const dbResult = await db.query(`
-        select pl.user_id, pt.playlist_id, t.track_id, t.title, ar.stage_name
+        select pl.user_id, pt.playlist_id, t.track_id, t.title, t.milliseconds, ar.stage_name
         from playlists pl
         join playlist_track pt using (playlist_id)
         join tracks t using (track_id)
@@ -122,7 +122,7 @@ async function onGetNewPlaylist(request, response){
     */
 
     const dbResult = await db.query(`
-        select t.track_id, t.title, al.album_id, ar.stage_name, ar.artist_id, g.name, g.genre_id,
+        select t.track_id, t.title, t.milliseconds, al.album_id, ar.stage_name, ar.artist_id, g.name, g.genre_id,
         extract(year from al.release_date) as year
 
         from tracks t
