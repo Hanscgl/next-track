@@ -1,19 +1,34 @@
 const newButton = document.getElementById("new-button");
 newButton.addEventListener('click', visNyPlaylisteMenu);
 
+/* --- skjult fejl kan opstå uden de første to tomme variabler ---
+    Ved saveNewPlaylist.js kan der opstå fejl, hvis den kun læser hvad der er valgt og 
+    ikke hvad svaret fra serveren er.
+    
+    Løser en skjult fejl: ved at hente genren ud fra det svar vi får fra serveren, så
+    er vi ikke afhængige af hvad der er valgt i browseren.
+*/ 
+let currentTracks; // Koblet til saveNewPlaylist.js for at fortælle hvilke sange, som skal gemmes i den nye playliste
+let valgteParametreForPlaylisten; // koblet til saveNewPlaylist.js - indhold kommer fra svaret fra serveren
+
 let genreId;
 let genreName;
 let minV;
 let maxV;
-let currentTracks = []; //Koblet til savePlaylist.js for at fortælle hvilke sange, som skal gemmes i den nye playliste
+
 
 async function visNyPlaylisteMenu() {
     const response = await fetch('/api/genres/');
     const genres = await response.json();
-    console.log(genres);
 
-    const newPlaylistS = document.getElementById("new-playlist");
-    newPlaylistS.innerHTML = "Select Genre <br>";
+    // Tømmer variablerne - så virker !genrId tjekket længere nede
+    genreId = ""; 
+    genreName = "";
+    currentTracks = "";
+
+    // Henter placering for venstre-kolonne og gemmer den i en variabel
+    const venstreKolonne = document.getElementById("new-playlist");
+    venstreKolonne.innerHTML = "Select Genre <br>";
 
     for (const genre of genres) {
         // HTML DOM - Opretter en ny knap for hver runde i for .. of loop'et
@@ -34,38 +49,39 @@ async function visNyPlaylisteMenu() {
                 a. addEventListener bruges, der køres en funktion ved klik
                 b. querySelectorAll finder alle genre-knapper (.standardKnap). 
                     for..of går dem igennem én ad gangen og fjerner 'valgtGenre' fra hver, så ingen er markeret.
-            2. Vi henter genre.name og sætter den i variablen genreV, 
+            2. Ved hvert click henter vi genre.name & genre.genre_id og sætter dem i variablerne genreName & genreId, 
                 som vi har til at stå i toppen af dokumentet
             3. console.log den valgte genre
             4. giv den valgte genre den nye CSS Class 'valgtGenre' og ændre farven til sort fra blå
         */
 
-/* 1.a */       genreButton.addEventListener('click',
+/* 1.a */   genreButton.addEventListener('click',
             function () {
 /* 1.b */           for (const knap of document.querySelectorAll(".standardKnap")) {
-                    knap.classList.remove("valgtGenre");
-                }
+                        knap.classList.remove("valgtGenre");
+                    }
 
 /* 2. */            genreId = genre.genre_id;
-                genreName = genre.name;
-/* 3. */            console.log('Valgte genre:', genreId);
+                    genreName = genre.name;
+/* 3. */            console.log('Valgte genre:', genreName, '- ID:', genreId);
 
 /* 4. */            genreButton.classList.add("valgtGenre");
 
             }); // <- klik-funktionen og addEventListener slutter her
-        newPlaylistS.appendChild(genreButton);
+        venstreKolonne.appendChild(genreButton);
 
     }; // <- for .. of loop - med gennemgang af genre slutter her
+    console.log(genres.length, 'genre hentet fra databasen - som vises i knapper');
 
 
     //                  ------ SELECT-MENUEN ------
 
     // HTML DOM - Der oprettes en ny 'div'-kasse under genre-knapperne
-    const nyDiv = document.createElement("div");
-    newPlaylistS.appendChild(nyDiv);
+    const selectDiv = document.createElement("div");
+    venstreKolonne.appendChild(selectDiv);
 
     // HTML DOM - Vi indsætter en select menu i den nye 'div'
-    nyDiv.innerHTML =
+    selectDiv.innerHTML =
         '<br>' +                                   // <br> = linebreak
         '<label for="year-select">Årti:</label>' +   //label for drop-down menuen
         '<select id="year-select" name="year">' +
@@ -108,11 +124,11 @@ async function visNyPlaylisteMenu() {
         3. ved 'click' kør en function
         4. HTML DOM - placere det som barnet til forældren (appendChild)
 
-        TODO: Knappen har intet visuelt tekst i browseren
     */
     const sendKnap = document.createElement("button");
-    sendKnap.addEventListener('click', hentAarti);
-    nyDiv.appendChild(sendKnap);
+        sendKnap.addEventListener('click', hentAarti);
+        sendKnap.textContent = "Godkend valg";
+        selectDiv.appendChild(sendKnap);
 
 
     /*
@@ -133,17 +149,23 @@ async function visNyPlaylisteMenu() {
         TODO: De to ens løkker kan blive til en ...
     */
     async function hentAarti() {
-
-        const queueBtn = document.getElementById("queue-button");
+        const valgteAar = document.getElementById("year-select").value; // gemmes som tekststreng
+        
+        // Tjekker om brugeren har valgt noget ellers hop ud af funktionen
+        if (!valgteAar){
+            alert('Intet Årti er valgt')
+            return;
+        } else if (!genreId){
+            alert('Ingen genre er valgt')
+            return;
+        }
 
         // herunder beder vi om knapperne under den viste playliste om, at skifte mellem 'hidden' og 'ikke hidden' 
         // - så brugeren kan gemme playlisten
+        const queueBtn = document.getElementById("queue-button");
         const savePlaylistBtn = document.getElementById("save-button")
-        savePlaylistBtn.classList.remove("hidden");
-        queueBtn.classList.add("hidden");
-        
-        const valgteAar = document.getElementById("year-select").value;
-        console.log(valgteAar);
+            savePlaylistBtn.classList.remove("hidden");
+            queueBtn.classList.add("hidden");
 
         for (let i = 0; i < timePeriod.length; i++) {
             if (timePeriod[i]["periode"] == valgteAar) {
@@ -156,9 +178,8 @@ async function visNyPlaylisteMenu() {
                 maxV = timePeriod[i]["max"];
             };
         };
-
-        console.log('minimum værdi:', minV);
-        console.log('maximum værdi:', maxV);
+        console.log('- - - - -', genreName, 'Musik - - - - -')
+        console.log(valgteAar, 'interval:', 'fra', minV, "til", maxV);
 
 
         /* --- Filtrerings Magi i Databasen ---
@@ -173,11 +194,12 @@ async function visNyPlaylisteMenu() {
                     som er gemt længere oppe i dokumentet. Serveren læser dem med request.params
                 
                 2. Vi får svar fra serveren i JSON-format. response.json() laver JSON-teksten om til
-                    et JavaScript-array med op til 15 sang-objekter, som gemmes i currentTracks
+                    et JavaScript-array med op til 15 sang-objekter, som gemmes i 'svar'.
+                    Hvorefter der udføres et tjek.
 
-                3. Henter placeringen for midter-kolonnen, og opretter en 'div' hvor playlisten skal vises
-
-                4. Tømmer midterkolonnen 
+                3. Henter placeringen for midter-kolonnen, gemmes i en variabel
+                
+                4. Opretter en 'div' hvor playlisten skal vises - gemmes i en variabel
 
                 5. Smækker den nye 'div' ind som barnet af midter-kolonnen
 
@@ -191,18 +213,39 @@ async function visNyPlaylisteMenu() {
 
         const response = await fetch(`/api/newPlaylist/${genreId}/${minV}/${maxV}`)
         // Den nye playliste 
-        currentTracks = await response.json(); //Koblet til savePlaylist.js for at fortælle hvilke sange, som skal gemmes i den nye playliste
-        console.log(currentTracks)
+        const svar = await response.json();
+        // console.log(svar); 
+        
+        /* Der skal tjekkes for om svaret fra serveren indeholder sange, HVIS IKKE:
+           TØM currentTracks variablen
+           giv brugeren en alert !
+           hop ud af funktionen
 
-        const newPlaylist = document.getElementById("playlist-view");
-        const newPlaylistDiv = document.createElement("div");
-        newPlaylist.innerHTML = "";
-        newPlaylist.appendChild(newPlaylistDiv);
+           Ellers
+           forsæt funktionen
+         */
+        console.log("Serveren svarede tilbage med", svar.length, "sange") 
+        if (svar.length === 0) {
+            currentTracks = [];             // Tømmer currentTracks
+            alert("Vælg et andet Årti :)");
+            return;
+        } 
 
+        const playlistView = document.getElementById("playlist-view");
+        const playlistViewDiv = document.createElement("div");
+            playlistView.innerHTML = "";
+            playlistView.appendChild(playlistViewDiv);
+
+                             //       Hvis serveren svarer tilbage med nogle sange, så kører funktionen videre !
+        currentTracks = svar // <-- ! Koblet til saveNewPlaylist.js for at fortælle hvilke sange, som skal gemmes i den nye playliste
+        // Hvorfor bruges [0] herunder? Alle sange har samme genre, første er nok
+        valgteParametreForPlaylisten = {genreNavn : currentTracks[0]["name"], genreId : currentTracks[0]["genre_id"]};
+            console.log('Parametre der sendes videre:', valgteParametreForPlaylisten);
+        
         for (const newP of currentTracks) {
             const p = document.createElement("p");
             p.textContent = newP.title + " ---- Artist: " + newP.stage_name;
-            newPlaylistDiv.appendChild(p);
+            playlistViewDiv.appendChild(p);
         }
 
 
@@ -211,3 +254,4 @@ async function visNyPlaylisteMenu() {
 
 
 }; // NÆSTEN alt køres inde i den asynkrone func der er opstillet i toppen
+
