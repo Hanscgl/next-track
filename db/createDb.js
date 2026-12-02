@@ -108,7 +108,7 @@ await db.query(`
     create table queue (
         queue_id            integer         primary key,
         current_position    integer         not null,
-        name                text            not null,
+        name                text,
         created_at          timestamp       not null         
     )
 `);
@@ -165,7 +165,6 @@ await upload(db, 'db/playlist_track.csv', `
     from stdin
     with csv header encoding 'UTF-8'
 `);
-
 
 await db.end();
 console.log('Database successfully recreated.');

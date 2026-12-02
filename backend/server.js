@@ -17,9 +17,10 @@ server.get('/api/savedPlaylist/', onGetPlaylists)   // Linje 54
 server.get('/api/users/', onGetUsers);  // Linje 65  // Henter alle brugere
 server.get('/api/users/:userId/playlists/', onGetUserPlaylists);    // Linje 74  // Henter den valgte brugers playlister
 server.get('/api/playlist/:id/tracks/', onGetPlaylistTracks);   // Linje 39  // Henter numrene fra den valgte playlist
-
+server.get('/api/queue/id/', onGetQueueId);
+server.get('/api/queue/:id/newQueue', onGetNewQueue);
 server.post('/api/playlists', onPostPlaylist) // Linje 142
-server.post("/api/queue/playlists/:playlistId", onPostQueuePlaylist);
+
 
 // Laver ny playliste: 15 tilfældige sange ud fra genre og årti
 server.get('/api/newPlaylist/:genreId/:minValue/:maxValue', onGetNewPlaylist) // Linje 90
@@ -42,8 +43,9 @@ async function onGetPlaylistTracks(request, response) {
     const playlistId = request.params.id;  // Henter playlistens ID
     // Henter numrene fra databasen
     const dbResult = await db.query(`
-        select t.track_id, t.title, ar.stage_name
-        from playlist_track pt
+        select pl.user_id, pt.playlist_id, t.track_id, t.title, ar.stage_name
+        from playlists pl
+        join playlist_track pt using (playlist_id)
         join tracks t using (track_id)
         join albums al using (album_id)
         join artists ar using (artist_id)
@@ -119,7 +121,7 @@ async function onGetNewPlaylist(request, response){
     */
 
     const dbResult = await db.query(`
-        select t.track_id, t.title, al.album_id, ar.stage_name, ar.artist_id, g.name,
+        select t.track_id, t.title, al.album_id, ar.stage_name, ar.artist_id, g.name, g.genre_id,
         extract(year from al.release_date) as year
 
         from tracks t
@@ -180,25 +182,38 @@ async function onPostPlaylist(request, response) {
 }
 // SLUT: AT GEMME EN PLAYLISTE
 
-async function onPostQueuePlaylist(request, response) {
-    const playlistId = request.params.playlistId;
+async function onGetQueueId(request, response) {
 
-    const result = await db.query(`
-        SELECT MAX(playlist_position) AS last_position
-        FROM playlist_in_queue
-        WHERE queue_id = 1
+    console.log('hej');
+    const dbResult = await db.query(`
+        SELECT MAX(queue_id) AS last_queue
+        FROM queue
     `);
 
-    const lastPosition = result.rows[0].last_position;
-    const nextPosition = Number(lastPosition) + 1;
+    response.json(dbResult.rows);
+    
+    /** 
+    const lastQueue = result.rows[0].last_queue;
+    const nextQueueId = Number(lastQueue) + 1;
+    
 
+
+    */
+}
+async function onGetNewQueue(request, response) {
+    const id = request.params.id;
     await db.query(`
-        INSERT INTO playlist_in_queue (queue_id, playlist_id, playlist_position)
-        VALUES (1, $1, $2)
-    `, [playlistId, nextPosition]);
+        INSERT INTO queue (queue_id, current_position, created_at)
+        VALUES ($1, 0, now())
+    `, [id]);
+    
+    /** 
+    const lastQueue = result.rows[0].last_queue;
+    const nextQueueId = Number(lastQueue) + 1;
+    
 
-    response.consoleLog("playlist added to queue")
 
+    */
 }
 
 // UDSKRIVER I KONSOLLEN, AT SERVEREN ER OPPE AT KØRE PÅ (PORT)
