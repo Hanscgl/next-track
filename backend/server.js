@@ -20,6 +20,7 @@ server.get('/api/playlist/:id/tracks/', onGetPlaylistTracks);   // Linje 39  // 
 server.get('/api/queue/id/', onGetQueueId);
 server.get('/api/queue/:id/newQueue', onGetNewQueue);
 server.post('/api/playlists', onPostPlaylist) // Linje 142
+server.post('/api/queue/:queueId/playlists/:playlistId', onPostQueuePlaylist) // Linje 170
 
 
 // Laver ny playliste: 15 tilfældige sange ud fra genre og årti
@@ -214,6 +215,16 @@ async function onGetNewQueue(request, response) {
 
 
     */
+}
+
+async function onPostQueuePlaylist(request, response) {
+    const playlistId = request.body.playlistId;
+    const queueId = request.body.queueId;
+    await db.query(`
+        INSERT INTO playlistIn_(queue_id, playlist_position, playlist_id)
+        VALUES ($1, $2, $3)
+        `, [queueId, 1, playlistId]);
+        console.log(`Playlist with ID ${playlistId} added to queue with ID ${queueId}`);
 }
 
 // UDSKRIVER I KONSOLLEN, AT SERVEREN ER OPPE AT KØRE PÅ (PORT)

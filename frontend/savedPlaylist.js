@@ -39,7 +39,6 @@ async function hentPlaylists() {
         const button = document.createElement("button");  // Opretter en knap for hver playliste
         button.textContent = playlist.name;  // Viser playlistens navn på knappen
         button.addEventListener("click", async function () {  // Lytter efter klik på en playliste
-        
             const response = await fetch(`/api/playlist/${playlist.playlist_id}/tracks/`);  // Henter numrene fra den valgte playliste
             const tracks = await response.json();  // Læser svaret som JSON
             // console.log(tracks);  // Viser numrene i konsollen
