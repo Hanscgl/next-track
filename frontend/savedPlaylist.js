@@ -1,12 +1,16 @@
 const saveButton = document.getElementById("saved-button") // Finder knappen Saved Playlists i HTML
 saveButton.addEventListener("click", function () { // Kalder funktionen hentPlaylists ved klik
-    console.log("Button clicked!");
+
     hentPlaylists();
 });
 //console.log("Sara test");
 async function hentPlaylists() {
-    console.log("hello");
+    addToQueuePlaylisteId = ""; // tømmer variablen i sharedQueue.js
+    const playlistView = document.getElementById("playlist-view"); // Finder området til visning af numre
+    playlistView.innerHTML = ""; // Fjerner det gamle indhold
+
     if (!activeUser) {  // Tjekker om en bruger er valgt
+        console.log("Ingen bruger valgt!");
         alert("Vælg først en bruger");
         return;
     }
@@ -24,12 +28,13 @@ async function hentPlaylists() {
 
     const response = await fetch(`/api/users/${activeUser.user_id}/playlists/`); // Henter den valgte brugers playlister
     const savedPlaylists = await response.json() ; // Læser svaret fra serveren som JSON
-    console.log(savedPlaylists);
+    
+    console.log(activeUser.screen_name, savedPlaylists.length, 'har gemte playlister'); // Konsol rapport
 
     const newPlaylist = document.getElementById("new-playlist");  // Finder området til playlister
         newPlaylist.innerHTML = "";  // Fjerner det gamle indhold
     for (const playlist of savedPlaylists) {  // Gennemgår alle gemte playlister
-        console.log(playlist.name);
+        console.log(playlist.name, 'ved id:', playlist.playlist_id);
         
         const button = document.createElement("button");  // Opretter en knap for hver playliste
         button.textContent = playlist.name;  // Viser playlistens navn på knappen
@@ -37,8 +42,8 @@ async function hentPlaylists() {
         
             const response = await fetch(`/api/playlist/${playlist.playlist_id}/tracks/`);  // Henter numrene fra den valgte playliste
             const tracks = await response.json();  // Læser svaret som JSON
-            console.log(tracks);  // Viser numrene i konsollen
-            const playlistView = document.getElementById("playlist-view"); // Finder området til visning af numre
+            // console.log(tracks);  // Viser numrene i konsollen
+
             playlistView.innerHTML = ""; // Fjerner det gamle indhold
 
             if (tracks.length === 0) {  // Tjekker om playlisten er tom
@@ -50,6 +55,12 @@ async function hentPlaylists() {
                 p.textContent = track.title + "----Artist: " + track.stage_name; // Sætter nummerets titel som tekst
                 playlistView.appendChild(p); // Tilføjer nummeret til midtersektionen
             }
+            currentTracks = tracks ;
+            // console.log(currentTracks);  // Viser numrene i konsollen - samt vis at JSON-objektet bliver gemt i en variabel som er vores playlist-viser-dims
+            console.log(currentTracks);
+            addToQueuePlaylisteId = playlist.playlist_id; // Så ved add to queue, hvilken playliste der skal i køen
+            console.log("playlisten med id'et", addToQueuePlaylisteId, "er valgt");
+            
         });
 
         newPlaylist.appendChild(button); // Tilføjer playlistens knap til venstre sektion
