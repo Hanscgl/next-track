@@ -48,15 +48,17 @@
                 <div class="now-playing-header">
                     <h2>Now Playing</h2>
                 </div>
-                <div class="song-info">
-                    <p id="song-title"> song title</p>
-                    <p id ="artist-name">artist name</p>
-                    <progress id="progress-bar" value="0" max="0"></progress>
+                <div class="songAndButtons">
+                    <div class="song-info">
+                        <p id="song-title"> song title</p>
+                        <p id ="artist-name">artist name</p>
+                    </div>
+                    <div class="now-playing-btns">
+                        <button id="pause-btn"></button>
+                        <button id="next-song-btn"><img src="skip-end-circle.svg" alt="Next Track"></button>
+                    </div>
                 </div>
-                <div class="now-playing-btns">
-                    <button id="pause-btn"></button>
-                    <button id="next-song-btn"><img src="skip-end-circle.svg" alt="Next Track"></button>
-                </div>
+                <progress id="progress-bar" value="0" max="0"></progress>
             </div>
 
             <div id= "shared-queue">

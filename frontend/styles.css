@@ -54,15 +54,31 @@ body {
 
 #now-playing {
   border: 1px solid black;
-  padding-left: 10px;
   margin-bottom: 10px;
   border-radius: 10px;
+  overflow:hidden;
 }
 
 #shared-queue {
   border: 1px solid black;
-  padding-left: 10px;
   border-radius: 10px;
+  overflow:hidden;
+}
+
+.songAndButtons {
+  display: flex;
+  justify-content: space-between;
+  align-items:center;
+  padding: 4px 28px;
+}
+.song-info {
+  font-size: 18px;
+}
+
+#progress-bar {
+  display: block;
+  width: calc(100% - 56px);
+  margin: 8px auto 12px;
 }
 
 .playlist-options {
@@ -70,6 +86,7 @@ body {
 }
 .now-playing-header, .shared-queue-header {
   background-color: #919191;
+  padding: 2px 20px;
 }
 
 /* OTHER STYLES */
