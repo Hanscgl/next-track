@@ -18,7 +18,10 @@ server.get('/api/users/', onGetUsers);  // Linje 65  // Henter alle brugere
 server.get('/api/users/:userId/playlists/', onGetUserPlaylists);    // Linje 74  // Henter den valgte brugers playlister
 server.get('/api/playlist/:id/tracks/', onGetPlaylistTracks);   // Linje 39  // Henter numrene fra den valgte playlist
 server.get('/api/queue/id/', onGetQueueId);
-server.get('/api/queue/:id/newQueue', onGetNewQueue);
+
+server.get('/api/queue/:queueId/playlistPositions', onGetPlaylistPositionInQueue); // Vi henter sidste playlist position ud fra givne queueId
+
+server.post('/api/queue/:id/newQueue', onPostNewQueue); // Skal køres gennem en POST regel !
 server.post('/api/playlists', onPostPlaylist) // Linje 142
 server.post('/api/queue/:queueId/playlists/:playlistId', onPostQueuePlaylist) // Linje 170
 
@@ -183,6 +186,7 @@ async function onPostPlaylist(request, response) {
 }
 // SLUT: AT GEMME EN PLAYLISTE
 
+// Find den største og sidste værdi af Queue_ID 
 async function onGetQueueId(request, response) {
 
     console.log('hej');
@@ -192,39 +196,43 @@ async function onGetQueueId(request, response) {
     `);
 
     response.json(dbResult.rows);
-    
-    /** 
-    const lastQueue = result.rows[0].last_queue;
-    const nextQueueId = Number(lastQueue) + 1;
-    
 
-
-    */
 }
-async function onGetNewQueue(request, response) {
+
+// --- Opretter en kø og giver den sit start 'current-pos'
+async function onPostNewQueue(request, response) {
     const id = request.params.id;
     await db.query(`
         INSERT INTO queue (queue_id, current_position, created_at)
         VALUES ($1, 0, now())
     `, [id]);
-    
-    /** 
-    const lastQueue = result.rows[0].last_queue;
-    const nextQueueId = Number(lastQueue) + 1;
+    response.json({ ok : true})
     
 
-
-    */
+}
+// ---- Henter den højeste playlist_pos-værdi i tabellen
+async function onGetPlaylistPositionInQueue(request, response){
+    const queueId = request.params.queueId;
+    const dbResult = await db.query(`
+    select MAX(playlist_position) as last_position
+    from playlist_in_queue
+    where queue_id = $1
+    `,[queueId]);
+    response.json(dbResult.rows);
 }
 
+// --- Sammensæt playlist_id og kø_id og playlistens POS.
 async function onPostQueuePlaylist(request, response) {
     const playlistId = request.body.playlistId;
     const queueId = request.body.queueId;
+    const position = request.body.position;
+
     await db.query(`
-        INSERT INTO playlistIn_(queue_id, playlist_position, playlist_id)
+        INSERT INTO playlist_in_queue (queue_id, playlist_position, playlist_id)
         VALUES ($1, $2, $3)
-        `, [queueId, 1, playlistId]);
-        console.log(`Playlist with ID ${playlistId} added to queue with ID ${queueId}`);
+        `, [queueId, position, playlistId]);
+        response.json({ ok : true });
+        console.log(`Playlist with ID ${playlistId} added to queue with ID ${queueId} at position ${position}`);
 }
 
 // UDSKRIVER I KONSOLLEN, AT SERVEREN ER OPPE AT KØRE PÅ (PORT)
