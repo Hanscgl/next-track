@@ -9,7 +9,7 @@ body {
 #main-header {
   display: flex;
   justify-content: space-between;
-  background-color: gray;
+  background-color: #BFBFBF;
   margin-bottom: 20px;
 }
 
@@ -40,7 +40,7 @@ body {
 /* MIDDLE SECTION */
 
 .playlist-header {
-  background-color: #919191;
+  background-color: #BFBFBF;
   padding: 2px 20px;
 }
 
@@ -89,7 +89,7 @@ body {
   border: 1px solid black;
 }
 .now-playing-header, .shared-queue-header {
-  background-color: #919191;
+  background-color: #BFBFBF;
   padding: 2px 20px;
 }
 
