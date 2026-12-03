@@ -1,9 +1,10 @@
 const addToQueueBtn = document.getElementById("queue-button");
 const sharedQueueHTML = document.getElementById("shared-queue");
 
-// Her gemmer vi playlist_id'et - kommer enten fra 'saveNewPlaylist.js' eller 'savedPlaylist.js'
-let addToQueuePlaylisteId;
-let nextQueueId;
+
+let addToQueuePlaylisteId;  // Her gemmer vi playlist_id'et - kommer enten fra 'saveNewPlaylist.js' eller 'savedPlaylist.js'
+let valgteQueueId;          // Den kø som bruges og som skal have de nye playlister i  
+let lastPlaylistPosition;   // Positionen for den sidste playliste og nuværende playliste?
 
 addToQueueBtn.addEventListener("click", addToQueue);
 
@@ -17,23 +18,50 @@ async function addToQueue() {
     const queueRes = await fetch("/api/queue/id/"); //Læser det sidste kø-id fra serveren
     const queueData = await queueRes.json();
     const lastQueue = Number(queueData[0].last_queue); // Undersøg
-
+    console.log("Serveren bedes om at tjekke efter sidste / største queue_id ... ID:", lastQueue)
+    
+    console.log("TJEK UDFØRES")
     if (lastQueue === 0) {
-        nextQueueId = 1;
-        await fetch(`/api/queue/${nextQueueId}/newQueue`);
+        valgteQueueId = 1;
+        await fetch(`/api/queue/${valgteQueueId}/newQueue`, {method: "POST"}); // opretter et nyt kø-ID hvis der ikke er nogen kø
+        console.log("Serveren har TILFØJET næste Queue ved ID:", valgteQueueId);
     } else {
-        nextQueueId = lastQueue;
+        valgteQueueId = lastQueue;
+        console.log("Serveren har FUDNET SIDSTE Queue ved ID:", valgteQueueId);
     }
+    
 
+    // Undersøger om køen har playlister og ved hvilke positioner
+    // henter en positionsværdi
+    const lastPlaylistPositionResult = await fetch (`/api/queue/${valgteQueueId}/playlistPositions`);
+    const PosResult = await lastPlaylistPositionResult.json();
+    const NumberPosResult = PosResult[0].last_position;
+    console.log("FIND kø-positionen for forrige playliste i databasen")
+
+    console.log("Database-svar:", PosResult, "FORRIGE playlist_position:", NumberPosResult);
+    if ( NumberPosResult === null) {
+        lastPlaylistPosition = 0;
+        console.log("Der var ingen playlister til køen med ID'et:", valgteQueueId)
+    } else {
+        lastPlaylistPosition = Number(NumberPosResult) + 1;
+    }
+    console.log("Playlisten får position:", lastPlaylistPosition, " - ikke sendt endnu")
+
+    
+    
     // 2. Tilføj playlisten til køen på serveren
-    await fetch(`/api/queue/${nextQueueId}/playlists/${addToQueuePlaylisteId}`, {
+    const tilføjPlaylistTilKøen = await fetch(`/api/queue/${valgteQueueId}/playlists/${addToQueuePlaylisteId}`, {
         method: "POST",
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             playlistId: addToQueuePlaylisteId,
-            queueId: nextQueueId
+            queueId: valgteQueueId,
+            position: lastPlaylistPosition
         })
     });
+    const svarPlaylistIkø = await tilføjPlaylistTilKøen.json();
+    
+    console.log("Blev playlisten", addToQueuePlaylisteId, " tilføjet til kø", valgteQueueId, "? -", svarPlaylistIkø.ok)
 
     // 3. Hent sangene fra playlisten og vis dem i #shared-queue
     const tracksRes = await fetch(`/api/playlist/${addToQueuePlaylisteId}/tracks/`);
