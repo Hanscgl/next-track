@@ -39,11 +39,15 @@ body {
 
 /* MIDDLE SECTION */
 
+.playlist-header {
+  background-color: #919191;
+  padding: 2px 20px;
+}
+
 #middle-section {
   border: 1px solid black;
-  padding-left: 10px;
   border-radius: 10px;
-
+  overflow: hidden;
 }
 .hidden {
   display: none;
@@ -54,8 +58,8 @@ body {
 
 #now-playing {
   border: 1px solid black;
-  margin-bottom: 10px;
   border-radius: 10px;
+  margin-bottom: 10px;
   overflow:hidden;
 }
 
