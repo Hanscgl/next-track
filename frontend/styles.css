@@ -1,12 +1,15 @@
+/* MAIN STYLESHEET */
 body {
   font-family: 'Times New Roman', Times, serif;
   font-size: 12px;
 }
 
+/* HEADER STYLES */
+
 #main-header {
   display: flex;
   justify-content: space-between;
-  background-color: gray;
+  background-color: #BFBFBF;
   margin-bottom: 20px;
 }
 
@@ -20,18 +23,31 @@ body {
     gap: 12px;
 }
 
+.buttons {
+  padding: 8px 16px;
+  cursor: pointer;
+  margin: 5px;
+}
+
 /* LEFT SECTION */
 
 #left-section {
   border: 1px solid black;
   padding-left: 10px;
+  border-radius: 10px;
 }
 
 /* MIDDLE SECTION */
 
+.playlist-header {
+  background-color: #BFBFBF;
+  padding: 2px 20px;
+}
+
 #middle-section {
   border: 1px solid black;
-  padding-left: 10px;
+  border-radius: 10px;
+  overflow: hidden;
 }
 .hidden {
   display: none;
@@ -42,23 +58,42 @@ body {
 
 #now-playing {
   border: 1px solid black;
-  padding-left: 10px;
+  border-radius: 10px;
   margin-bottom: 10px;
+  overflow:hidden;
 }
 
 #shared-queue {
   border: 1px solid black;
-  padding-left: 10px;
+  border-radius: 10px;
+  overflow:hidden;
+}
+
+.songAndButtons {
+  display: flex;
+  justify-content: space-between;
+  align-items:center;
+  padding: 4px 28px;
+}
+.song-info {
+  font-size: 18px;
+}
+
+#progress-bar {
+  display: block;
+  width: calc(100% - 56px);
+  margin: 8px auto 12px;
 }
 
 .playlist-options {
   border: 1px solid black;
 }
 .now-playing-header, .shared-queue-header {
-  background-color: #919191;
+  background-color: #BFBFBF;
+  padding: 2px 20px;
 }
 
-
+/* OTHER STYLES */
 
 .user-btn {
   padding: 8px 16px;
@@ -66,7 +101,7 @@ body {
 }
 
 .user-btn.active {
-  background-color: #007bff;
+  background-color: #919191;
   color: white;
 }
 

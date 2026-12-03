@@ -15,48 +15,52 @@
             <div id="user-buttons"></div>
         </div>
     </header>
+
     <main id="page-layout">
+
         <div id="left-section"> 
             <div id="playlist-tabs">
-                <button type="button" class="playlist-options" id="new-button"> New Playlist </button>
-                <button type="button" class="playlist-options" id="saved-button"> Saved Playlists</button>
+                <button type="button" class="buttons" id="new-button"> New Playlist </button>
+                <button type="button" class="buttons" id="saved-button"> Saved Playlists</button>
             </div>
             
             <div id="user-playlists"></div>
 
             <div id="new-playlist">
                 <h2>Select Genre</h2>
-
             </div>  
         </div>
 
         <div id="middle-section"> 
             <div class="playlist-header">
-                <h2>playlist</h2>
+                <h2>Playlist</h2>
             </div>
             <div id="playlist-view">
                 <div class="playlist-songlist"></div>
             </div>
     
             <div class="save-queue-button">
-                <button id="save-button"> Save Playlist </button>
-                <button id="queue-button" class="hidden"> Add to Queue </button>
+                <button id="save-button" class="buttons">Save Playlist</button>
+                <button id="queue-button" class="buttons hidden"> Add to Queue </button>
             </div>
         </div>   
+
         <div id="right-section"> 
             <div id="now-playing">
                 <div class="now-playing-header">
                     <h2>Now Playing</h2>
                 </div>
-                <div class="song-info">
-                    <p id="song-title"> song title</p>
-                    <p id ="artist-name">artist name</p>
-                    <progress id="progress-bar" value="0" max="0"></progress>
+                <div class="songAndButtons">
+                    <div class="song-info">
+                        <p id="song-title"> song title</p>
+                        <p id ="artist-name">artist name</p>
+                    </div>
+                    <div class="now-playing-btns">
+                        <button id="pause-btn"></button>
+                        <button id="next-song-btn"><img src="skip-end-circle.svg" alt="Next Track"></button>
+                    </div>
                 </div>
-                <div class="now-playing-btns">
-                    <button id="pause-btn"></button>
-                    <button id="next-song-btn"><img src="skip-end-circle.svg" alt="Next Track"></button>
-                </div>
+                <progress id="progress-bar" value="0" max="0"></progress>
             </div>
 
             <div id= "shared-queue">
