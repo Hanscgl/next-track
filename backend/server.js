@@ -3,7 +3,7 @@ import { pool } from '../db/connect.js';    // pool opretholder forbindelde til 
 
 const db = pool(); // For nemmere at kunne referere til databasen
 
-const port = 3002;          // Porten til vores lokale webserver
+const port = process.env.PORT || 3002;         // Porten til vores lokale webserver og render
 const server = express();   // Danner et server-objekt og refererer til det gennem variablen server
 
 server.use(express.static('frontend')); // Gør hele frontend mappen tilgængelig for, at hente HTML, CSS, billeder og JavaScript
