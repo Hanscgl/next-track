@@ -12,22 +12,22 @@ server.use(express.static('frontend')); // Gør hele frontend mappen tilgængeli
 server.use(express.json());     // Alt indkommende data bliver automatisk oversat til JSON, ellers kan serveren ikke læse dette.
 server.use(onEachRequest);      // Laver en console.log for hver handling
 
-server.get('/api/genres/', onGetGenres);    // Linje 31
-server.get('/api/savedPlaylist/', onGetPlaylists)   // Linje 54
-server.get('/api/users/', onGetUsers);  // Linje 65  // Henter alle brugere
-server.get('/api/users/:userId/playlists/', onGetUserPlaylists);    // Linje 74  // Henter den valgte brugers playlister
-server.get('/api/playlist/:id/tracks/', onGetPlaylistTracks);   // Linje 39  // Henter numrene fra den valgte playlist
+server.get('/api/genres/', onGetGenres);                            // Linje 31
+server.get('/api/savedPlaylist/', onGetPlaylists)                   // Linje 54
+server.get('/api/users/', onGetUsers);                              // Linje 65 | Henter alle brugere
+server.get('/api/users/:userId/playlists/', onGetUserPlaylists);    // Linje 74 | Henter den valgte brugers playlister
+server.get('/api/playlist/:id/tracks/', onGetPlaylistTracks);       // Linje 39 | Henter numrene fra den valgte playlist
 server.get('/api/queue/id/', onGetQueueId);
 
 server.get('/api/queue/:queueId/playlistPositions', onGetPlaylistPositionInQueue); // Vi henter sidste playlist position ud fra givne queueId
 
-server.post('/api/queue/:id/newQueue', onPostNewQueue); // Skal køres gennem en POST regel !
-server.post('/api/playlists', onPostPlaylist) // Linje 142
-server.post('/api/queue/:queueId/playlists/:playlistId', onPostQueuePlaylist) // Linje 170
+server.post('/api/queue/:id/newQueue', onPostNewQueue);                         // Skal køres gennem en POST regel !
+server.post('/api/playlists', onPostPlaylist)                                   // Linje 142
+server.post('/api/queue/:queueId/playlists/:playlistId', onPostQueuePlaylist)   // Linje 170
 
 
 // Laver ny playliste: 15 tilfældige sange ud fra genre og årti
-server.get('/api/newPlaylist/:genreId/:minValue/:maxValue', onGetNewPlaylist) // Linje 90
+server.get('/api/newPlaylist/:genreId/:minValue/:maxValue', onGetNewPlaylist)   // Linje 90
 
 server.listen(port, onServerReady); // Lytter på porten og laver en console.log, som fortæller at serveren er oppe 
 
@@ -45,7 +45,8 @@ async function onGetGenres(request, response) {
 // Henter tracks fra den valgte playliste og opstiller dem efter position i stigende rækkefølge
 async function onGetPlaylistTracks(request, response) {
     const playlistId = request.params.id;  // Henter playlistens ID
-    // Henter numrene fra databasen
+
+    // HENTER NUMRENE FRA DATABASEN
     const dbResult = await db.query(`
         select pl.user_id, pt.playlist_id, t.track_id, t.title, t.milliseconds, ar.stage_name
         from playlists pl
@@ -70,7 +71,7 @@ async function onGetPlaylists(request, response){
     response.json(dbResult.rows);
 }
 
-// Henter brugerne
+// HENTER BRUGERNE
 async function onGetUsers(request, response) {
   const dbResult = await db.query(`
     select      user_id, screen_name
@@ -94,7 +95,7 @@ async function onGetUserPlaylists(request, response){
     response.json(dbResult.rows);
 }
 
-//lav en ny liste, som er en playliste lavet ud fra vores parametre
+// lav en ny liste, som er en playliste lavet ud fra vores parametre
 async function onGetNewPlaylist(request, response){
     
     const genreNavn = request.params.genreId ;
@@ -160,7 +161,7 @@ async function onPostPlaylist(request, response) {
     
     // GÅR IND I lastPlaylistId, KIGGER PÅ DEN FØRSTE RÆKKE [0], TAGER latest_playlist_id, LAVER DET OM TIL ET NUMBER OG TILFØJER 1 TIL DET
     const currentId = lastPlaylistId.rows[0].latest_playlist_id;
-    const nextPlaylistId = Number(currentId) + 1; // "Number" fordi at latest_playlist_id ligger som en "string" i lastPlaylistId
+    const nextPlaylistId = Number(currentId) + 1; // "Number" fordi at latest_playlist_id ligger som en "string" i lastPlaylistId | PSQL returnerer bigint værdier som strings og derfor skal det oversættes
 
     // NY RÆKKE I PLAYLISTS MED VÆRDIERNE:
     // $1 = den nye playlistes ID
