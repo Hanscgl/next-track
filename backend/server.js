@@ -204,12 +204,14 @@ async function onGetQueueId(request, response) {
 
 }
 
-// Henter køens sange hvor playlisterne står i rækkefølge, DOG er sangene ikke i rækkefølge CHECK svar i konsol
+// Henter køens sange hvor playlisterne står i rækkefølge
+// Vi sorterer derfor både ud fra playlist_position asc og anden sortering med sanges position asc
 async function onGetTracksFromQueue(request, response) {
     const queueId = request.params.queueId;
     console.log(queueId);
 
-    // De nødvendige 
+    // De nødvendige kolonner vælges og de kan tilgås ved at grave fra Queue eller playlist_in_queue
+    // Der laves to sorteringer
     const dbResult = await db.query(`
         select pt.track_id, t.title, pt.position, p.playlist_id, pq.playlist_position, stage_name, t.milliseconds
         from queue
@@ -222,7 +224,7 @@ async function onGetTracksFromQueue(request, response) {
         join artists                    using (artist_id)
 
         where queue_id = $1
-        order by    pq.playlist_position     asc;
+        order by    pq.playlist_position asc,   pt.position asc;
     `, [queueId]);
 
     response.json(dbResult.rows);
