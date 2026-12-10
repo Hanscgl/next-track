@@ -17,15 +17,15 @@ async function addToQueue() {
     }
 
     // 1. Find eller opret kø-ID
-    const queueRes = await fetch("/api/queue/id/"); //Læser det sidste kø-id fra serveren
+    const queueRes = await fetch("/api/queue/id/");     //Læser det sidste kø-id fra serveren
     const queueData = await queueRes.json();
-    const lastQueue = Number(queueData[0].last_queue); // Undersøg
+    const lastQueue = Number(queueData[0].last_queue);  // Undersøg
     console.log("Serveren bedes om at tjekke efter sidste / største queue_id ... ID:", lastQueue)
     
     console.log("TJEK UDFØRES")
     if (lastQueue === 0) {
         valgteQueueId = 1;
-        await fetch(`/api/queue/${valgteQueueId}/newQueue`, {method: "POST"}); // opretter et nyt kø-ID hvis der ikke er nogen kø
+        await fetch(`/api/queue/${valgteQueueId}/newQueue`, {method: "POST"});      // opretter et nyt kø-ID hvis der ikke er nogen kø
         console.log("Serveren har TILFØJET næste Queue ved ID:", valgteQueueId);
     } else {
         valgteQueueId = lastQueue;

@@ -1,19 +1,18 @@
-// Opretter variabler for de relevante elementer - sang titel, artist og next song knappen.
+// OPRETTER VARIABLER FOR DE RELEVANTE ELEMENTER - SANG TITEL, ARTIST OG NEXT SONG KNAPPEN.
 const songTitleElement = document.getElementById("song-title");
 const artistNameElement = document.getElementById("artist-name");
 const nextSongBtn = document.getElementById("next-song-btn");
 const pauseBtn = document.getElementById("pause-btn")
 const progressBar = document.getElementById("progress-bar");
 
-// Currently playing song bliver sat til 0
-let currentlyPlayingSong = 0;
+let currentlyPlayingSong = 0;   // Currently playing song bliver sat til 0
 
 function NowPlaying(track) {
     songTitleElement.textContent = track.title;
     artistNameElement.textContent = track.stage_name;
     
-    progressBar.value = 0; // Nulstiller progress baren når en ny sang bliver sat på.
-    progressBar.max = track.milliseconds / 1000; // laver sangens længe om til sekunder i stedet for millisekunder
+    progressBar.value = 0;                          // Nulstiller progress baren når en ny sang bliver sat på.
+    progressBar.max = track.milliseconds / 1000;    // laver sangens længe om til sekunder i stedet for millisekunder
     
     console.log(track.title + " by " + track.stage_name);
 }

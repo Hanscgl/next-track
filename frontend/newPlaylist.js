@@ -8,8 +8,8 @@ newButton.addEventListener('click', visNyPlaylisteMenu);
     Løser en skjult fejl: ved at hente genren ud fra det svar vi får fra serveren, så
     er vi ikke afhængige af hvad der er valgt i browseren.
 */ 
-let currentTracks = []; // Koblet til saveNewPlaylist.js for at fortælle hvilke sange, som skal gemmes i den nye playliste
-let valgteParametreForPlaylisten; // koblet til saveNewPlaylist.js - indhold kommer fra svaret fra serveren
+let currentTracks = [];             // Koblet til saveNewPlaylist.js for at fortælle hvilke sange, som skal gemmes i den nye playliste
+let valgteParametreForPlaylisten;   // koblet til saveNewPlaylist.js - indhold kommer fra svaret fra serveren
 
 let genreId;
 let genreName;
@@ -31,13 +31,12 @@ async function visNyPlaylisteMenu() {
     venstreKolonne.innerHTML = "Select Genre <br>";
 
     for (const genre of genres) {
-        // HTML DOM - Opretter en ny knap for hver runde i for .. of loop'et
-        const genreButton = document.createElement("button");
-        // Giver knappen dens genre.navn
-        genreButton.textContent = genre.name;
+        const genreButton = document.createElement("button");   // HTML DOM - Opretter en ny knap for hver runde i for .. of loop'e
+        genreButton.textContent = genre.name;                   // Giver knappen dens genre.navn
 
-        // Vi giver hver knap en css class, som bruges til at identificere genre_knapperne
-        genreButton.classList.add("standardKnap");
+
+        genreButton.classList.add("standardKnap");  // Vi giver hver knap en css class, som bruges til at identificere genre_knapperne
+
 
 
         /* --- Hvad skal der ske når der trykkes på en af genre-knapperne? ---
@@ -98,8 +97,8 @@ async function visNyPlaylisteMenu() {
                         { periode: "10's", min: 2010, max: 2014 }
                         ];
 
-    // Vi gemmer en reference til select-menuen i en variabel gennem dens ID
-    const yearSelect = document.getElementById("year-select");
+    const yearSelect = document.getElementById("year-select");  // Vi gemmer en reference til select-menuen i en variabel gennem dens ID
+
 
     /* 
     Vi bygger på vores select-menu og tilføjer flere options, som indeholder både noget visuelt tekst
@@ -155,8 +154,7 @@ async function visNyPlaylisteMenu() {
     async function hentAarti() {
         const valgteAar = document.getElementById("year-select").value; // gemmes som tekststreng
         
-        // Tjekker om brugeren har valgt noget ellers hop ud af funktionen
-        if (!valgteAar){
+        if (!valgteAar){    // Tjekker om brugeren har valgt noget ellers hop ud af funktionen
             alert('Intet Årti er valgt')
             return;
         } else if (!genreId){
@@ -218,7 +216,6 @@ async function visNyPlaylisteMenu() {
         const response = await fetch(`/api/newPlaylist/${genreId}/${minV}/${maxV}`)
         // Den nye playliste 
         const svar = await response.json();
-        // console.log(svar); 
         
         /* Der skal tjekkes for om svaret fra serveren indeholder sange, HVIS IKKE:
            TØM currentTracks variablen
