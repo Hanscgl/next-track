@@ -6,6 +6,8 @@ let addToQueuePlaylisteId;  // Her gemmer vi playlist_id'et - kommer enten fra '
 let valgteQueueId;          // Den kø som bruges og som skal have de nye playlister i  
 let lastPlaylistPosition;   // Positionen for den sidste playliste og nuværende playliste?
 
+let currentQueueTracks;     // Køens sange, som hentes fra databasen - bruges i nowPlayling 
+
 addToQueueBtn.addEventListener("click", addToQueue);
 
 async function addToQueue() {
@@ -35,15 +37,14 @@ async function addToQueue() {
     // henter en positionsværdi
     const lastPlaylistPositionResult = await fetch (`/api/queue/${valgteQueueId}/playlistPositions`);
     const PosResult = await lastPlaylistPositionResult.json();
-    const NumberPosResult = PosResult[0].last_position;
     console.log("FIND kø-positionen for forrige playliste i databasen")
 
-    console.log("Database-svar:", PosResult, "FORRIGE playlist_position:", NumberPosResult);
-    if ( NumberPosResult === null) {
+    console.log("Database-svar:", PosResult, "FORRIGE playlist_position:", PosResult[0].last_position);
+    if ( PosResult === null) {
         lastPlaylistPosition = 0;
         console.log("Der var ingen playlister til køen med ID'et:", valgteQueueId)
     } else {
-        lastPlaylistPosition = Number(NumberPosResult) + 1;
+        lastPlaylistPosition = PosResult[0].last_position + 1;
     }
     console.log("Playlisten får position:", lastPlaylistPosition, " - ikke sendt endnu")
 
@@ -64,10 +65,12 @@ async function addToQueue() {
     console.log("Blev playlisten", addToQueuePlaylisteId, " tilføjet til kø", valgteQueueId, "? -", svarPlaylistIkø.ok)
 
     // 3. Hent sangene fra playlisten og vis dem i #shared-queue
-    const tracksRes = await fetch(`/api/playlist/${addToQueuePlaylisteId}/tracks/`);
+    const tracksRes = await fetch(`/api/queue/tracks/${valgteQueueId}`);
     const tracks = await tracksRes.json();
-
+    currentQueueTracks = tracks;
+    console.log("--- Her hentes køens sange --- ", tracks)
     for (const track of tracks) {
+
         const p = document.createElement("p");
         p.textContent = `${track.title} ---- Artist: ${track.stage_name}`;
         sharedQueueHTML.appendChild(p);
