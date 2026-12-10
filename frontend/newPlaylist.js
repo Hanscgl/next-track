@@ -129,6 +129,7 @@ async function visNyPlaylisteMenu() {
         sendKnap.addEventListener('click', hentAarti);
         sendKnap.textContent = "Godkend valg";
         sendKnap.id = "godkend-valg";
+        sendKnap.style = "background-color: lightblue"
         selectDiv.appendChild(sendKnap);
 
 

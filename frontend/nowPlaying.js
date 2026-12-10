@@ -24,7 +24,7 @@ function nextSong() {
         alert("Ingen sange i køen.");
         return;
     }
-    NowPlaying(currentTracks[currentlyPlayingSong]);
+    NowPlaying(currentQueueTracks[currentlyPlayingSong]); // det nye her er variablen currentQueueTracks som hentes fra sharedQueue 
     currentlyPlayingSong ++;
 
     if (currentlyPlayingSong >= currentTracks.length) { 
