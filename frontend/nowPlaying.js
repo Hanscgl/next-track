@@ -20,14 +20,14 @@ function NowPlaying(track) {
 nextSongBtn.addEventListener('click', nextSong)
 
 function nextSong() {
-    if (currentTracks.length === 0) {
+    if (currentQueueTracks.length === 0) {
         alert("Ingen sange i køen.");
         return;
     }
     NowPlaying(currentQueueTracks[currentlyPlayingSong]); // det nye her er variablen currentQueueTracks som hentes fra sharedQueue 
     currentlyPlayingSong ++;
 
-    if (currentlyPlayingSong >= currentTracks.length) { 
+    if (currentlyPlayingSong >= currentQueueTracks.length) { 
         currentlyPlayingSong = 0;
     }
 }

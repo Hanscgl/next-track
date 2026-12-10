@@ -101,7 +101,8 @@ await db.query(`
         unique(playlist_id, track_id),
         unique(playlist_id, position) 
     )
-`);
+`);     // 1. constraints: Den samme sang kan ikke stå i den samme playliste to gange
+        // 2. constraints: To sange kan ikke ligge på den samme plads i én playliste
 
 //Tomme tabeller, som bliver oprettet af queue.js, når der oprettes en ny kø.
 await db.query(`
@@ -120,7 +121,7 @@ await db.query(`
         playlist_id         bigint                  references playlists(playlist_id),
         unique(queue_id, playlist_position)
         )
-`);
+`);     // Constraints: To playlister kan ikke have samme position i samme kø.
 
 console.log('Importing csv-data into tables...')
 
