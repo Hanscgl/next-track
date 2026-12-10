@@ -1,7 +1,9 @@
 /* MAIN STYLESHEET */
 body {
-  font-family: 'Times New Roman', Times, serif;
-  font-size: 12px;
+  font-family: "DM Sans", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
 }
 
 /* HEADER STYLES */
@@ -11,20 +13,27 @@ p {
 }
 
 #main-header {
-  display: flex;
-  justify-content: space-between;
   background-color: #1D98A8;
   margin-bottom: 20px;
+  font-family: "Special Gothic Expanded One", sans-serif;
+  font-weight: 300;
+  font-style: normal;
+  font-size: 20px;
+  color: white;
 }
 
-#logo-title, #user-display {
+#img-logo {
+  display: flex;
+  align-items: center;
   padding: 10px;
 }
 
 #logo {
-  height: 50px;
+  height: 100px;
   width: auto;
   margin-right: 10px;
+  display: flex;
+
 }
 
 #page-layout {
@@ -34,22 +43,38 @@ p {
 }
 
 .buttons {
+  font-family: "DM Sans", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
   padding: 8px 16px;
-  cursor: pointer;
   margin: 5px;
+  cursor: pointer;
+  background-color: #5cc2d0;
+  border-radius: 10px;
+  border: none;
+  margin: 5px;
+
+  #user-buttons {
+    float: right;
+  }
 }
 
 /* LEFT SECTION */
 
 #left-section {
-   border: 1px solid #1D98A8;
-  padding-left: 10px;
+  border: 1px solid #1D98A8;
   border-radius: 10px;
+  overflow: hidden;
+}
+
+#new-playlist {
+  margin-left: 8px;
 }
 
 /* MIDDLE SECTION */
 
-.playlist-header {
+.header {
   background-color: #1D98A8;
   color: white;
   padding: 2px 20px;
@@ -99,17 +124,17 @@ p {
 .playlist-options {
   border: 1px solid black;
 }
-.now-playing-header, .shared-queue-header {
-  background-color: #1D98A8;
-  color: white;
-  padding: 2px 20px;
-}
 
 /* OTHER STYLES */
 
 .user-btn {
+  border-radius: 10px 10px 0 0;
   padding: 8px 16px;
   cursor: pointer;
+  margin-left: 2px;
+  margin-right: 2px;
+  background-color: #5cc2d0;
+  border: none;
 }
 
 .user-btn.active {

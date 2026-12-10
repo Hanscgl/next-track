@@ -4,21 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="styles.css">
+    <!-- Google Fonts -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Gothic+Expanded+One&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz@9..40&display=swap" >
     <title>Next-Track</title>
 </head>
 
 <body>
     <header id="main-header">
         <div id="img-logo">
-            <img src="nextTrackLogo.png" id="logo" > <!-- Placeholder -->
+            <img src="nextTrackLogo.png" id="logo"> 
             <h1>Next-Track</h1>
-            <div id="user-buttons"></div>
         </div>
+
+        <div id="user-buttons"></div>
     </header>
 
     <main id="page-layout">
 
         <div id="left-section"> 
+            <div class="header">
+                <h2>Playlist Options</h2>
+            </div>
             <div id="playlist-tabs">
                 <button type="button" class="buttons" id="new-button"> New Playlist </button>
                 <button type="button" class="buttons" id="saved-button"> Saved Playlists</button>
@@ -27,12 +34,12 @@
             <div id="user-playlists"></div>
 
             <div id="new-playlist">
-                <h2>Select Genre</h2>
+                <h3>Create a new playlist or see saved playlists</h3>
             </div>  
         </div>
 
         <div id="middle-section"> 
-            <div class="playlist-header">
+            <div class="header">
                 <h2>Playlist</h2>
             </div>
             <div id="playlist-view">
@@ -47,7 +54,7 @@
 
         <div id="right-section"> 
             <div id="now-playing">
-                <div class="now-playing-header">
+                <div class="header">
                     <h2>Now Playing</h2>
                 </div>
                 <div class="songAndButtons">
@@ -64,7 +71,7 @@
             </div>
 
             <div id= "shared-queue">
-                <div class="shared-queue-header">
+                <div class="header">
                     <h2>Shared Queue</h2>
                 </div>
             </div>            
