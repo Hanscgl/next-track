@@ -31,12 +31,10 @@ async function visNyPlaylisteMenu() {
     venstreKolonne.innerHTML = "Select Genre <br>";
 
     for (const genre of genres) {
-        const genreButton = document.createElement("button");   // HTML DOM - Opretter en ny knap for hver runde i for .. of loop'e
-        genreButton.textContent = genre.name;                   // Giver knappen dens genre.navn
+        const genreButton = document.createElement("button");
+        genreButton.textContent = genre.name;
 
-
-        genreButton.classList.add("standardKnap");  // Vi giver hver knap en css class, som bruges til at identificere genre_knapperne
-
+        genreButton.classList.add("standardKnap");
 
 
         /* --- Hvad skal der ske når der trykkes på en af genre-knapperne? ---
@@ -97,8 +95,8 @@ async function visNyPlaylisteMenu() {
                         { periode: "10's", min: 2010, max: 2014 }
                         ];
 
-    const yearSelect = document.getElementById("year-select");  // Vi gemmer en reference til select-menuen i en variabel gennem dens ID
-
+    // Vi gemmer en reference til select-menuen i en variabel gennem dens ID
+    const yearSelect = document.getElementById("year-select");
 
     /* 
     Vi bygger på vores select-menu og tilføjer flere options, som indeholder både noget visuelt tekst
@@ -129,7 +127,6 @@ async function visNyPlaylisteMenu() {
         sendKnap.addEventListener('click', hentAarti);
         sendKnap.textContent = "Godkend valg";
         sendKnap.id = "godkend-valg";
-        sendKnap.style = "background-color: lightblue"
         selectDiv.appendChild(sendKnap);
 
 
@@ -154,7 +151,8 @@ async function visNyPlaylisteMenu() {
     async function hentAarti() {
         const valgteAar = document.getElementById("year-select").value; // gemmes som tekststreng
         
-        if (!valgteAar){    // Tjekker om brugeren har valgt noget ellers hop ud af funktionen
+        // Tjekker om brugeren har valgt noget ellers hop ud af funktionen
+        if (!valgteAar){
             alert('Intet Årti er valgt')
             return;
         } else if (!genreId){
@@ -216,6 +214,7 @@ async function visNyPlaylisteMenu() {
         const response = await fetch(`/api/newPlaylist/${genreId}/${minV}/${maxV}`)
         // Den nye playliste 
         const svar = await response.json();
+        // console.log(svar); 
         
         /* Der skal tjekkes for om svaret fra serveren indeholder sange, HVIS IKKE:
            TØM currentTracks variablen
