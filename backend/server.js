@@ -1,37 +1,37 @@
-import express from 'express';              // En pakke værktøjer, som vi importerer
-import { pool } from '../db/connect.js';    // pool opretholder forbindelde til databasen, sådan at der ikke skal oprettes en ny forbindelse for hver forspørgsel
+import express from 'express';              
+import { pool } from '../db/connect.js';    
 
-const db = pool(); // For nemmere at kunne referere til databasen
+const db = pool(); 
 
-const port = process.env.PORT || 3002;         // Porten til vores lokale webserver og render
-const server = express();   // Danner et server-objekt og refererer til det gennem variablen server
+const port = process.env.PORT || 3002;         
+const server = express();   
 
-server.use(express.static('frontend')); // Gør hele frontend mappen tilgængelig for, at hente HTML, CSS, billeder og JavaScript
+server.use(express.static('frontend')); 
 
 
-server.use(express.json());     // Alt indkommende data bliver automatisk oversat til JSON, ellers kan serveren ikke læse dette.
-server.use(onEachRequest);      // Laver en console.log for hver handling
+server.use(express.json());     
+server.use(onEachRequest);      
 
-server.get('/api/genres/', onGetGenres);                            // Linje 31
-server.get('/api/savedPlaylist/', onGetPlaylists)                   // Linje 54
-server.get('/api/users/', onGetUsers);                              // Linje 65 | Henter alle brugere
-server.get('/api/users/:userId/playlists/', onGetUserPlaylists);    // Linje 74 | Henter den valgte brugers playlister
-server.get('/api/playlist/:id/tracks/', onGetPlaylistTracks);       // Linje 39 | Henter numrene fra den valgte playlist
+server.get('/api/genres/', onGetGenres);                            
+server.get('/api/savedPlaylist/', onGetPlaylists)                  
+server.get('/api/users/', onGetUsers);                              // Henter alle brugere
+server.get('/api/users/:userId/playlists/', onGetUserPlaylists);    // Henter den valgte brugers playlister
+server.get('/api/playlist/:id/tracks/', onGetPlaylistTracks);       // Henter numrene fra den valgte playlist
 server.get('/api/queue/id/', onGetQueueId);
 
 server.get('/api/queue/:queueId/playlistPositions', onGetPlaylistPositionInQueue); // Vi henter sidste playlist position ud fra givne queueId
 
 server.get('/api/queue/tracks/:queueId', onGetTracksFromQueue)
 
-server.post('/api/queue/:id/newQueue', onPostNewQueue); // Skal køres gennem en POST regel !
-server.post('/api/playlists', onPostPlaylist) // Linje 142
-server.post('/api/queue/:queueId/playlists/:playlistId', onPostQueuePlaylist) // Linje 170
+server.post('/api/queue/:id/newQueue', onPostNewQueue); 
+server.post('/api/playlists', onPostPlaylist) 
+server.post('/api/queue/:queueId/playlists/:playlistId', onPostQueuePlaylist) 
 
 
 // Laver ny playliste: 15 tilfældige sange ud fra genre og årti
-server.get('/api/newPlaylist/:genreId/:minValue/:maxValue', onGetNewPlaylist)   // Linje 90
+server.get('/api/newPlaylist/:genreId/:minValue/:maxValue', onGetNewPlaylist)  
 
-server.listen(port, onServerReady); // Lytter på porten og laver en console.log, som fortæller at serveren er oppe 
+server.listen(port, onServerReady);  
 
 // HENTER GENRE FRA GENRES.CSV OG OPSTILLER DEM I ALFABETISK RÆKKEFØLGE
 async function onGetGenres(request, response) {
@@ -46,7 +46,7 @@ async function onGetGenres(request, response) {
 
 // Henter tracks fra den valgte playliste og opstiller dem efter position i stigende rækkefølge
 async function onGetPlaylistTracks(request, response) {
-    const playlistId = request.params.id;  // Henter playlistens ID
+    const playlistId = request.params.id;  
 
     // HENTER NUMRENE FRA DATABASEN
     const dbResult = await db.query(`
@@ -62,8 +62,9 @@ async function onGetPlaylistTracks(request, response) {
         order by pt.position asc
     `, [playlistId]);
 
-    response.json(dbResult.rows); // Sender resultatet til frontend
+    response.json(dbResult.rows); 
 }
+
 // HENTER GEMTE PLAYLISTER FRA PLAYLISTS.CSV OG OPSTILLER DEM I RÆKKEFØLGE EFTER ID(fra laveste til højeste)
 async function onGetPlaylists(request, response) {
     const dbResult = await db.query(`
@@ -111,22 +112,8 @@ async function onGetNewPlaylist(request, response) {
      IDEEN: At der skal udvælges 15 sange ud fra parametrene (genre, start-årstal & slut-årstal)
             Ud fra ER-modellen kan vi se, hvilke tabeller vi skal have fat i, og hvordan de hænger sammen.
             Vi skal bruge tabellerne: tracks, albums, artists og genres
-
             HUSK hvilken rækkefølge vores SQL maskine læser denne query !
-                Trin 1-6 herunder følger IKKE maskinens rækkefølge !
                 -> "Maskinen læser: from/join → where → select → order by → limit"
-
-        1. vi opstiller hvilke kolonner vi vil have vist, hvori year-kolonnen er kun årstallet, hvilket
-            bliver hivet ud af release_date, da udgivelsesdatoen er yyyy-mm-dd
-        2. vi starter ud fra tabellen tracks, som får et alias 't'
-        3. vi sammenkæder de andre tabeller og giver dem hver et alias
-        4. Der søges ud fra genre OG årstal... 
-            Den givne genre placeres ved '$1'.
-            Det givne start-år placeres ved '$2'
-            Det givne slut-år placeres ved '$3'
-               ! 'between' tager begge ender !
-        5. sorteres random ()
-        6. limit er på 15 rækker
     */
 
     const dbResult = await db.query(`
@@ -165,7 +152,10 @@ async function onPostPlaylist(request, response) {
 
     // GÅR IND I lastPlaylistId, KIGGER PÅ DEN FØRSTE RÆKKE [0], TAGER latest_playlist_id, LAVER DET OM TIL ET NUMBER OG TILFØJER 1 TIL DET
     const currentId = lastPlaylistId.rows[0].latest_playlist_id;
-    const nextPlaylistId = Number(currentId) + 1; // "Number" fordi at latest_playlist_id ligger som en "string" i lastPlaylistId | PSQL returnerer bigint værdier som strings og derfor skal det oversættes
+
+    // "Number" fordi at latest_playlist_id ligger som en "string" i lastPlaylistId 
+    //  PSQL returnerer bigint værdier som strings og derfor skal det oversættes
+    const nextPlaylistId = Number(currentId) + 1; 
 
     // NY RÆKKE I PLAYLISTS MED VÆRDIERNE:
     // $1 = den nye playlistes ID
@@ -184,6 +174,7 @@ async function onPostPlaylist(request, response) {
             values ($1, $2, $3)
         `, [nextPlaylistId, trackIds[i], i + 1]);
     }
+
     // Sender det nye playlistId tilbage til klienten som JSON, så frontenden ved at playlisten er oprettet
     // uden {} sendes kun id'et, fx. "12" og ikke en nøgle som fx. "playlistId": 12"
     response.json({ playlistId: nextPlaylistId })
@@ -193,13 +184,10 @@ async function onPostPlaylist(request, response) {
 
 // Find den største og sidste værdi af Queue_ID 
 async function onGetQueueId(request, response) {
-
-    console.log('hej');
     const dbResult = await db.query(`
         SELECT MAX(queue_id) AS last_queue
         FROM queue
     `);
-
     response.json(dbResult.rows);
 
 }
@@ -226,12 +214,10 @@ async function onGetTracksFromQueue(request, response) {
         where queue_id = $1
         order by    pq.playlist_position asc,   pt.position asc;
     `, [queueId]);
-
     response.json(dbResult.rows);
 }
 
-
-// --- Opretter en kø og giver den sit start 'current-pos'
+// Opretter en kø og giver den sit start 'current-pos'
 async function onPostNewQueue(request, response) {
     const id = request.params.id;
     await db.query(`
@@ -239,10 +225,9 @@ async function onPostNewQueue(request, response) {
         VALUES ($1, 0, now())
     `, [id]);
     response.json({ ok: true })
-
-
 }
-// ---- Henter den højeste playlist_pos-værdi i tabellen
+
+// Henter den højeste playlist_pos-værdi i tabellen
 async function onGetPlaylistPositionInQueue(request, response) {
     const queueId = request.params.queueId;
     const dbResult = await db.query(`
@@ -253,7 +238,7 @@ async function onGetPlaylistPositionInQueue(request, response) {
     response.json(dbResult.rows);
 }
 
-// --- Sammensæt playlist_id og kø_id og playlistens POS.
+// Sammensæt playlist_id og kø_id og playlistens POS.
 async function onPostQueuePlaylist(request, response) {
     const playlistId = request.body.playlistId;
     const queueId = request.body.queueId;

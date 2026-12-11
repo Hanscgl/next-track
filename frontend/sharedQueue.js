@@ -22,7 +22,7 @@ async function addToQueue() {
         return;
     }
 
-    // 1. Find eller opret kø-ID
+// 1. Find eller opret kø-ID
     const queueRes = await fetch("/api/queue/id/");     //Læser det sidste kø-id fra serveren
     const queueData = await queueRes.json();            // SQL 'MAX' Giver null når tabellen er tom!
     const lastQueue = Number(queueData[0].last_queue);  // Der er kun en kø... bevidst
@@ -39,16 +39,17 @@ async function addToQueue() {
     }
     
       /* ----- IDEEN step 2: Find den næste ledige plads i køen, og gem playlisten der ---
-        a) Serveren bedes om den HØJESTE playlist_position i køen (SQL 'MAX ... where queue_id = $1')
+        a. Serveren bedes om den HØJESTE playlist_position i køen (SQL 'MAX ... where queue_id = $1')
            Svaret er et array:  [{ last_position: 3 }]  eller  [{ last_position: null }] hvis køen er tom
-        b) null  → køen er tom, så playlisten får plads 0
-           ellers → sidste plads + 1  (samme idé som nextPlaylistId i server.js)
-        c) Vi sender queueId, playlistId og position som JSON i body (POST)
-           → serveren indsætter en ny række i tabellen playlist_in_queue
+        b. null  -> køen er tom, så playlisten får plads 0
+           ellers -> sidste plads + 1  (samme ide som nextPlaylistId i server.js)
+        c. Vi sender queueId, playlistId og position som JSON i body (POST)
+           -> serveren indsætter en ny række i tabellen playlist_in_queue
            
         OBS: unique(queue_id, playlist_position) i databasen sørger for,
              at to playlister aldrig kan få samme plads i samme kø
      */
+
     // Undersøger om køen har playlister og ved hvilke positioner
     // henter en positionsværdi
     const sidstePositionResult = await fetch (`/api/queue/${valgteQueueId}/playlistPositions`);
@@ -67,7 +68,7 @@ async function addToQueue() {
 
     
     
-    // 2. Tilføj playlisten til køen på serveren
+// 2. Tilføj playlisten til køen på serveren
     const tilføjPlaylistTilKøen = await fetch(`/api/queue/${valgteQueueId}/playlists/${addToQueuePlaylisteId}`, {
         method: "POST",
         headers: { 'Content-Type': 'application/json' },
@@ -82,17 +83,16 @@ async function addToQueue() {
     console.log("Blev playlisten", addToQueuePlaylisteId, " tilføjet til kø", valgteQueueId, "? -", svarPlaylistIkø.ok)
     
     /* ----- IDEEN step 3: Hent HELE køens sange og vis dem i #queue-tracks ---
-        a) Serveren samler sangene via joins: playlist_in_queue → playlist_track → tracks → albums → artists
+        a. Serveren samler sangene via joins: playlist_in_queue -> playlist_track -> tracks -> albums -> artists
            og sorterer først efter playlistens plads i køen, derefter efter sangens plads i playlisten
-        b) Sangene gemmes i currentQueueTracks, så nowPlaying.js kan afspille dem
-        c) Vi tømmer #queue-tracks med innerHTML = "" FØR løkken.
+        b. Sangene gemmes i currentQueueTracks, så nowPlaying.js kan afspille dem
+        c. Vi tømmer #queue-tracks med innerHTML = "" FØR løkken.
            Ellers vises de gamle sange to gange, fordi vi henter HELE køen hver gang
-        d) for...of laver ét <p> pr. sang
         
         OBS: Det er kun visningen (HTML) der tømmes – køen i databasen bliver ikke slettet
      */
 
-    // 3. Hent sangene fra hele køen og vis dem i div kassen med id'et #queue-tracks - KØEN TØMMES IKKE I DB
+// 3. Hent sangene fra hele køen og vis dem i div kassen med id'et #queue-tracks - KØEN TØMMES IKKE I DB
     const tracksRes = await fetch(`/api/queue/tracks/${valgteQueueId}`);
     const tracks = await tracksRes.json();
     currentQueueTracks = tracks;

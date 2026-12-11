@@ -1,12 +1,26 @@
-const saveButton = document.getElementById("saved-button")  // Finder knappen Saved Playlists i HTML
-saveButton.addEventListener("click", function () {          // Kalder funktionen hentPlaylists ved klik
+const saveButton = document.getElementById("saved-button")  
+saveButton.addEventListener("click", function () {          
 
     hentPlaylists();
 });
+
+/* --- ideen bag funktionen hentPlaylists ---
+1. Tømmer variablen addToQueuePlaylisteId i sharedQueue.js, så der ikke er nogen playliste valgt
+2. Finder området til visning af numre og fjerner det gamle indhold. Hvis der ikke er valgt en bruger, vises en besked og funktionen afsluttes.
+3. Henter den valgte brugers gemte playlister fra serveren og læser svaret som JSON.
+4. Finder området til playlister og fjerner det gamle indhold.
+5. Gennemgår alle gemte playlister og opretter en knap for hver playliste med dens navn.
+6. Lytter efter klik på en playlisteknap, og når der klikkes, hentes numrene fra den valgte playliste fra serveren.
+7. Fjerner det gamle indhold i midtersektionen og viser numrene i playlisten. Hvis playlisten er tom, vises en besked.
+8. Gemmer de hentede numre i currentTracks og opdaterer addToQueuePlaylisteId med den valgte playliste's id.
+9. Til sidst tilføjes playlistens knap til venstre sektion.  
+ 
+*/
+
 async function hentPlaylists() {
-    addToQueuePlaylisteId = "";                                     // tømmer variablen i sharedQueue.js
+    addToQueuePlaylisteId = "";                                     // tømmer variablen i sharedQueue.js !
     const playlistView = document.getElementById("playlist-view");  // Finder området til visning af numre
-    playlistView.innerHTML = "";                                    // Fjerner det gamle indhold
+    playlistView.innerHTML = "";                                    
 
     if (!activeUser) {                          // Tjekker om en bruger er valgt
         console.log("Ingen bruger valgt!");
@@ -23,40 +37,40 @@ async function hentPlaylists() {
 
 
     const response = await fetch(`/api/users/${activeUser.user_id}/playlists/`);        // Henter den valgte brugers playlister
-    const savedPlaylists = await response.json() ;                                      // Læser svaret fra serveren som JSON
+    const savedPlaylists = await response.json() ;                                      
     
-    console.log(activeUser.screen_name, savedPlaylists.length, 'har gemte playlister'); // Konsol rapport
+    console.log(activeUser.screen_name, savedPlaylists.length, 'har gemte playlister'); 
 
-    const newPlaylist = document.getElementById("new-playlist");        // Finder området til playlister
-        newPlaylist.innerHTML = "";                                     // Fjerner det gamle indhold
-    for (const playlist of savedPlaylists) {                            // Gennemgår alle gemte playlister
+    const newPlaylist = document.getElementById("new-playlist");        
+        newPlaylist.innerHTML = "";                                    
+    for (const playlist of savedPlaylists) {                            // Gennemgår alle gemte playlister og pretter en knap for hver playliste
         console.log(playlist.name, 'ved id:', playlist.playlist_id);
         
-        const button = document.createElement("button");    // Opretter en knap for hver playliste
-        button.textContent = playlist.name;                 // Viser playlistens navn på knappen
+        const button = document.createElement("button");    
+        button.textContent = playlist.name;                 
 
-        button.addEventListener("click", async function () {                                // Lytter efter klik på en playliste
+        button.addEventListener("click", async function () {                                
             const response = await fetch(`/api/playlist/${playlist.playlist_id}/tracks/`);  // Henter numrene fra den valgte playliste
-            const tracks = await response.json();                                           // Læser svaret som JSON
+            const tracks = await response.json();                                           
 
-            playlistView.innerHTML = "";    // Fjerner det gamle indhold
+            playlistView.innerHTML = "";    
 
             if (tracks.length === 0) {                                          // Tjekker om playlisten er tom
-                playlistView.textContent = "Ingen numre i denne playliste.";    // Viser en besked, hvis playlisten er tom
+                playlistView.textContent = "Ingen numre i denne playliste.";    
             }
 
-            for (const track of tracks) {                                           // Gennemgår alle numrene i playlisten
-                const p = document.createElement("p");                              // Opretter et p-element for hvert nummer
-                p.textContent = track.title + "----Artist: " + track.stage_name;    // Sætter nummerets titel som tekst
-                playlistView.appendChild(p);                                        // Tilføjer nummeret til midtersektionen
+            for (const track of tracks) {                                           // Gennemgår alle numrene i playlisten og HTML-dom
+                const p = document.createElement("p");                              
+                p.textContent = track.title + "----Artist: " + track.stage_name;    
+                playlistView.appendChild(p);                                        
             }
             currentTracks = tracks ;
             console.log(currentTracks);
-            addToQueuePlaylisteId = playlist.playlist_id;   // Så ved add to queue, hvilken playliste der skal i køen
+            addToQueuePlaylisteId = playlist.playlist_id;   // Så ved add to queue, hvilken playliste der skal i køen !!
             console.log("playlisten med id'et", addToQueuePlaylisteId, "er valgt");
             
         });
 
-        newPlaylist.appendChild(button); // Tilføjer playlistens knap til venstre sektion
+        newPlaylist.appendChild(button); 
     }
 };
