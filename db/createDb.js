@@ -60,7 +60,8 @@ await db.query(`
 `);
 
 
-/*await db.query(`
+/* Herunder står noget fra vores gamle ide om, at bruge kategorier til vores projekt
+await db.query(`
     create table category (
         category_id         integer,
         category_name       text,
@@ -69,7 +70,8 @@ await db.query(`
         genre_id            integer,
         genreTwo_id         integer
     )
-`);*/
+`);
+*/
 
 
 await db.query(`
@@ -90,7 +92,7 @@ await db.query(`
         name        text        not null
     )
 `);
-        /*category_id integer*/
+    /*  category_id  integer --- hører til den gamle ide*/
 
 //Tomme tabeller, som bliver oprettet ved ny playliste, som skal udfyldes af playlist.js
 await db.query(`

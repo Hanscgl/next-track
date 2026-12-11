@@ -7,13 +7,13 @@ async function savePlaylist() {
     if (!activeUser) {                          // TJEKKER OM DER ER VALGT EN BRUGER FØR DER FORSØGES, AT GEMME PLAYLISTEN
         alert("Vælg først en bruger.");
         return;
-    } else if (currentTracks.length === 0) {    // Vi tilføjer endnu et TJEK = er der overhovedet nogle sange i playlisten skal gemmes?
+    } else if (currentTracks.length === 0) {    // Vi tilføjer endnu et TJEK = er der overhovedet nogle sange i playlisten der skal gemmes?
         alert("Ingen sange i playlisten!");
         return;
     }
 
     const trackIds = [];
-    for (const track of currentTracks) {        // currentTracks i newPlaylist.js linje 11 og 237
+    for (const track of currentTracks) {        // currentTracks FRA newPlaylist.js 
         trackIds.push(track.track_id);
     }
 
@@ -21,8 +21,8 @@ async function savePlaylist() {
     console.log(valgteParametreForPlaylisten.genreNavn)                                             // Tjek øverste forklaring i newPlaylist.js
     const response = await fetch('/api/playlists', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },    //fortæller Express, at indholdet er JSON så Express ved, at den skal pakke det ud i request.body
-        body: JSON.stringify({                              //oversætter objektet til en tekststreng, fordi HTTP kun can sende rå tekst
+        headers: { 'Content-Type': 'application/json' },    
+        body: JSON.stringify({                              
             userId: activeUser.user_id,
             name: playlistName,
             trackIds: trackIds
